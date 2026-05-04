@@ -34,6 +34,7 @@
   "references": [
     { "path": "./packages/shared" },
     { "path": "./packages/theta-sketch" },
-    { "path": "./apps/web" }
+    { "path": "./apps/web" },
+    { "path": "./apps/video" }
   ]
 }
