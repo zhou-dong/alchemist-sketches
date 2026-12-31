@@ -15,8 +15,9 @@ export function computeUnion(
 ): SketchOpResult {
     const combined = [...new Set([...sketchA.values, ...sketchB.values])].sort((a, b) => a - b);
     const unionK = combined.slice(0, k);
-    const theta = unionK.length >= k ? unionK[k - 1] : 1;
-    const estimated = theta > 0 ? k / theta - 1 : 0;
+    const isExact = unionK.length < k; // sketch not full: the stored values are the whole set
+    const theta = isExact ? 1 : unionK[k - 1];
+    const estimated = isExact ? unionK.length : theta > 0 ? k / theta - 1 : 0;
     return { values: unionK, theta, estimated };
 }
 

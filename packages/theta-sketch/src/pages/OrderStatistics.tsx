@@ -176,7 +176,7 @@ const camera = createOrthographicCamera();
 const animationController = new AnimationController(renderer, scene, camera);
 
 const records = render(buildStepSceneObjects(), scene);
-let timelinePlayer = buildAnimateTimeline(
+const timelinePlayer = buildAnimateTimeline(
     timelineSteps,
     records,
     animationController.startAnimation,

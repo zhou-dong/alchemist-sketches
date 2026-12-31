@@ -137,7 +137,7 @@ const scene = new DualScene();
 const animationController = new AnimationController(renderer, scene, camera);
 
 const record = render(stepScene.objects, scene as any);
-let timeline = buildAnimateTimeline(
+const timeline = buildAnimateTimeline(
     stepScene.timeline,
     record,
     animationController.startAnimation,

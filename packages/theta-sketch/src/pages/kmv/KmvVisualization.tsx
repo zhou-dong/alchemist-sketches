@@ -96,7 +96,7 @@ const buildTimelineEntries = (size: number, k: number): TimelineEntry[] => {
         const estimated: number = k > n ? n : (k / theta) - 1;
 
         const thetaX = theta * axisWidth + xAlign;
-        let updatedThetaX = thetaX - previousThetaX;
+        const updatedThetaX = thetaX - previousThetaX;
         previousThetaX = thetaX;
 
         return { id, k, theta, n, estimated, updatedThetaX, circle: newCircle };

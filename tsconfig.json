@@ -31,6 +31,7 @@
       "@alchemist/theta-sketch/*": ["packages/theta-sketch/src/*"]
     }
   },
+  "files": [],
   "references": [
     { "path": "./packages/shared" },
     { "path": "./packages/theta-sketch" },
