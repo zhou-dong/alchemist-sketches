@@ -28,7 +28,7 @@ function countMatches(text: string, re: RegExp): number {
  */
 export function estimateNarrationDuration(text: string, rate: number = 1.0): number {
     // Remove punctuation and count only actual words
-    const cleanedText = text.replace(/[.,!?;:'"()\-]/g, '');
+    const cleanedText = text.replace(/[.,!?;:'"()-]/g, '');
     const wordCount = cleanedText.split(/\s+/).filter(w => w.length > 0).length;
 
     // Light pause weights for punctuation (avoid explicit gaps between steps).
