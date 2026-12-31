@@ -23,12 +23,11 @@
     "noUncheckedSideEffectImports": true,
 
     /* Path aliases for workspace packages */
-    "baseUrl": ".",
     "paths": {
-      "@alchemist/shared": ["packages/shared/src"],
-      "@alchemist/shared/*": ["packages/shared/src/*"],
-      "@alchemist/theta-sketch": ["packages/theta-sketch/src"],
-      "@alchemist/theta-sketch/*": ["packages/theta-sketch/src/*"]
+      "@alchemist/shared": ["./packages/shared/src"],
+      "@alchemist/shared/*": ["./packages/shared/src/*"],
+      "@alchemist/theta-sketch": ["./packages/theta-sketch/src"],
+      "@alchemist/theta-sketch/*": ["./packages/theta-sketch/src/*"]
     }
   },
   "files": [],
