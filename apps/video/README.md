@@ -90,9 +90,11 @@ Everything is in `apps/video/out/` (git-ignored):
      clip at its start time, mixes one WAV, and encodes it with the frames.
 4. **Frames to video.** Each screenshot is piped straight into ffmpeg (`image2pipe`); no frame files
    are written.
-5. **Hiding controls.** Elements tagged `data-capture-hide` are hidden by one CSS rule that the
-   video tool injects ([capture.ts](capture.ts), `HIDE_CSS`). The web app has no capture-specific
-   rendering logic.
+5. **Hiding controls and balancing the frame.** Elements tagged `data-capture-hide` are hidden by one
+   CSS rule that the video tool injects ([capture.ts](capture.ts), `HIDE_CSS`). The element tagged
+   `data-capture-stage` (the div that holds the Three.js canvases) is moved down by the scene's
+   `offsetY` pixels, so the animation is centered once the player is gone. The web app has no
+   capture-specific rendering logic; it only carries these two labels.
 
 ## Files
 
@@ -100,7 +102,7 @@ Everything is in `apps/video/out/` (git-ignored):
 |---|---|
 | [capture.ts](capture.ts) | CLI: build and serve the web app, drive Playwright, run ffmpeg |
 | [audio.ts](audio.ts) | Speech (`say`), clip durations, mixing into one track |
-| [scenes.json](scenes.json) | Scenes that can be rendered: `id` and page `path` |
+| [scenes.json](scenes.json) | Scenes that can be rendered: `id`, page `path`, optional `offsetY` |
 
 ## Adding another scene
 
@@ -118,9 +120,12 @@ Everything is in `apps/video/out/` (git-ignored):
 
    The narration timings must come from `calculateStepTimings`, which uses the real speech lengths
    the video tool injects.
-2. **Tag controls that should not appear** (buttons, players) with `data-capture-hide`.
-3. **Add the scene** to [scenes.json](scenes.json): `{ "id": "...", "path": "/route/of/the/page" }`.
-4. **Render it** and check a few frames with `--start`.
+2. **Tag controls that should not appear** (buttons, players) with `data-capture-hide`, and the
+   div that holds the canvases with `data-capture-stage`.
+3. **Add the scene** to [scenes.json](scenes.json): `{ "id": "...", "path": "/route/of/the/page", "offsetY": 170 }`.
+4. **Render it** and check a few frames with `--start`, including one from the end of the scene where
+   everything is on screen. Adjust `offsetY` until the animation has about equal space above and below it
+   (170 works for `kmv-union`; other layouts need their own value).
 
 Only `kmv-union` is wired up so far.
 
