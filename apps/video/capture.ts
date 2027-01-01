@@ -100,7 +100,7 @@ async function main() {
                 timeout: 30000,
             });
             await p.addStyleTag({ content: HIDE_CSS });
-            if (scene.offsetY) await p.addStyleTag({ content: `[data-capture-stage] { transform: translateY(${scene.offsetY}px); }` });
+            if (scene.offsetY) await p.addStyleTag({ content: `[data-capture-stage] { translate: 0 ${scene.offsetY}px; }` });
             return p;
         };
 

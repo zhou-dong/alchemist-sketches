@@ -92,8 +92,9 @@ Everything is in `apps/video/out/` (git-ignored):
    are written.
 5. **Hiding controls and balancing the frame.** Elements tagged `data-capture-hide` are hidden by one
    CSS rule that the video tool injects ([capture.ts](capture.ts), `HIDE_CSS`). The element tagged
-   `data-capture-stage` (the div that holds the Three.js canvases) is moved down by the scene's
-   `offsetY` pixels, so the animation is centered once the player is gone. The web app has no
+   `data-capture-stage` (the page header and the div that holds the Three.js canvases) are moved down
+   together by the scene's `offsetY` pixels, using the CSS `translate` property so the header's own
+   `transform` is not overridden. The title and animation end up centered once the player is gone. The web app has no
    capture-specific rendering logic; it only carries these two labels.
 
 ## Files
@@ -121,11 +122,11 @@ Everything is in `apps/video/out/` (git-ignored):
    The narration timings must come from `calculateStepTimings`, which uses the real speech lengths
    the video tool injects.
 2. **Tag controls that should not appear** (buttons, players) with `data-capture-hide`, and the
-   div that holds the canvases with `data-capture-stage`.
+   page header and the div that holds the canvases with `data-capture-stage`.
 3. **Add the scene** to [scenes.json](scenes.json): `{ "id": "...", "path": "/route/of/the/page", "offsetY": 170 }`.
 4. **Render it** and check a few frames with `--start`, including one from the end of the scene where
    everything is on screen. Adjust `offsetY` until the animation has about equal space above and below it
-   (170 works for `kmv-union`; other layouts need their own value).
+   (170 works for `kmv-union`, with the header included; other layouts need their own value).
 
 Only `kmv-union` is wired up so far.
 
