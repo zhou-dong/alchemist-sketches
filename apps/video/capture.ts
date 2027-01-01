@@ -1,5 +1,6 @@
-// Renders a scene page to a silent MP4: opens it in headless Chromium with ?capture=1,
+// Renders a scene page to an MP4 with narration: opens it in headless Chromium with ?capture=1,
 // seeks the GSAP timeline frame by frame, screenshots each frame and pipes it to ffmpeg.
+// See README.md in this folder.
 //
 // Usage: npm run capture -w @alchemist/video -- <scene-id> [--fps 30] [--width 1920] [--height 1080]
 //                                                [--start N] [--max-seconds N] [--no-build] [--no-audio]
