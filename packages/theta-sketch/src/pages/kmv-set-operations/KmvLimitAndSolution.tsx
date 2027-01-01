@@ -1,10 +1,12 @@
 import React from 'react';
+import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { useNavigate } from 'react-router-dom';
 import { Box, Container, Fade, Paper, Stack, Typography } from '@mui/material';
 import { slideUp, useSpeech } from '@alchemist/shared';
 import TimelinePlayer from '@alchemist/theta-sketch/components/TimelinePlayer';
 import { calculateStepTimings } from '@alchemist/theta-sketch/utils/narration';
+import { isCaptureMode, registerCapture } from '../../utils/capture';
 
 import StepProgressIndicator from '../../components/StepProgressIndicator';
 import { KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
@@ -18,6 +20,9 @@ const NARRATION: Record<number, string> = {
     1: 'For intersection and difference, KMV uses a shared theta, min of theta A and theta B. But KMV stores only values, and the result may have fewer than K values.',
     2: 'So theta inferred from the result may not match the operation theta, and composition breaks. The fix is to store theta explicitly with the retained values. That is Theta Sketch.',
 };
+
+// Fades are real-time transitions; in capture mode they must be instant so a frame never catches one mid-way.
+const FADE_MS = isCaptureMode() ? 0 : 450;
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
 
@@ -47,7 +52,23 @@ export default function KmvLimitAndSolution() {
         });
 
         setTimeline(tl);
+
+        // Capture seeks suppress timeline callbacks, so set the visible step from the timeline time instead.
+        const unregisterCapture = registerCapture(
+            tl,
+            () => {
+                const t = tl.time();
+                const current = stepIds.filter((step) => (NARRATION_START[step] ?? 0) <= t).pop() ?? 0;
+                flushSync(() => {
+                    setUiStep(current);
+                    setCurrentNarration(NARRATION[current] ?? '');
+                });
+            },
+            { narration: NARRATION, narrationStarts: NARRATION_START },
+        );
+
         return () => {
+            unregisterCapture();
             tl.kill();
             stop();
         };
@@ -70,6 +91,7 @@ export default function KmvLimitAndSolution() {
                 }}
             >
                 <Stack
+                    data-capture-stage
                     spacing={5}
                     direction="column"
                     alignItems="center"
@@ -82,7 +104,7 @@ export default function KmvLimitAndSolution() {
                         transform: { xs: 'translateY(-4vh)', md: 'translateY(-6vh)' },
                     }}
                 >
-                    <Fade in={uiStep >= 1} timeout={450}>
+                    <Fade in={uiStep >= 1} timeout={FADE_MS}>
                         <Paper
                             variant="outlined"
                             sx={{
@@ -102,7 +124,7 @@ export default function KmvLimitAndSolution() {
                         </Paper>
                     </Fade>
 
-                    <Fade in={uiStep >= 2} timeout={450}>
+                    <Fade in={uiStep >= 2} timeout={FADE_MS}>
                         <Paper
                             variant="outlined"
                             sx={{
@@ -127,6 +149,7 @@ export default function KmvLimitAndSolution() {
 
             <Fade in={!!currentNarration}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 120,
@@ -145,6 +168,7 @@ export default function KmvLimitAndSolution() {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="sm"
                 sx={{
                     position: 'fixed',
