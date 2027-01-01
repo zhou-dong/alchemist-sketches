@@ -16,6 +16,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
 const PORT = 4173;
 const BASE_URL = `http://localhost:${PORT}`;
+// Interactive controls in the web app carry `data-capture-hide`; they cannot be clicked in a video.
+const HIDE_CSS = '[data-capture-hide] { display: none !important; }';
 
 interface SceneEntry { id: string; path: string }
 interface CaptureApi {
@@ -95,6 +97,7 @@ async function main() {
             await p.waitForFunction(() => Boolean((window as unknown as { __capture?: CaptureApi }).__capture), undefined, {
                 timeout: 30000,
             });
+            await p.addStyleTag({ content: HIDE_CSS });
             return p;
         };
 
