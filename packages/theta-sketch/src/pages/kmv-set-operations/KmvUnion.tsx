@@ -391,7 +391,7 @@ const Main = ({ sketchA, sketchB, union, k }: KmvUnionProps) => {
                     />
                 )}
             </Container>
-            <div ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
+            <div ref={containerRef} data-capture-stage style={{ width: '100vw', height: '100vh' }} />
         </>
     );
 }

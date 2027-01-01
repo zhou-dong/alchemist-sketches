@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "preview": "npm run preview -w @alchemist/web",
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b && tsc -p apps/video"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.1",
