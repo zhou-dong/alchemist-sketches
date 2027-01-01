@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildAxis, buildDot, buildNumber, buildKmvInfoLatex } from './KmvSetOperationsSharedThree';
 import { KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
 import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
+import { registerCapture } from '../../utils/capture';
 
 const NARRATION: Record<number, string> = {
     0: `On this page, we will compute a union using KMV sketches. Each sketch keeps only the K smallest hash values, and theta is inferred as the K-th value.`,
@@ -302,8 +303,13 @@ const Main = ({ sketchA, sketchB, union, k }: KmvUnionProps) => {
         nextTimeline.to({}, { duration: NARRATION_DUR[narrationSize - 1] ?? 1 }, NARRATION_START[narrationSize - 1] ?? narrationSize - 1);
 
         setTimeline(nextTimeline);
+        const unregisterCapture = registerCapture(nextTimeline, animationController.renderAnimationOnce, {
+            narration: NARRATION,
+            narrationStarts: NARRATION_START,
+        });
 
         return () => {
+            unregisterCapture();
             nextTimeline?.kill?.();
             disposeDualSceneResources(scene);
             clearScene(scene);
@@ -343,6 +349,7 @@ const Main = ({ sketchA, sketchB, union, k }: KmvUnionProps) => {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="sm"
                 sx={{
                     position: 'fixed',
