@@ -63,18 +63,18 @@ export const Layout = ({ children }: { children: ReactNode }) => {
         <>
             <Background level={backgroundEffectsLevel} />
 
-            <ButtonContainer placement="top-left">
+            <ButtonContainer data-capture-hide placement="top-left">
                 <Header />
             </ButtonContainer>
 
-            <ButtonContainer placement="top-right">
+            <ButtonContainer data-capture-hide placement="top-right">
                 <ThemePicker
                     backgroundEffectsLevel={backgroundEffectsLevel}
                     onBackgroundEffectsLevelChange={setBackgroundEffectsLevel}
                 />
             </ButtonContainer>
 
-            <ButtonContainer placement="bottom-right">
+            <ButtonContainer data-capture-hide placement="bottom-right">
                 <ThemeToggle />
             </ButtonContainer>
 
