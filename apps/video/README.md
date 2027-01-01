@@ -128,7 +128,7 @@ Everything is in `apps/video/out/` (git-ignored):
    everything is on screen. Adjust `offsetY` until the animation has about equal space above and below it
    (170 works for `kmv-union`, with the header included; other layouts need their own value).
 
-Only `kmv-union` is wired up so far.
+Wired up so far: `kmv-union` and `kmv-intersection`.
 
 ## Known limits
 
