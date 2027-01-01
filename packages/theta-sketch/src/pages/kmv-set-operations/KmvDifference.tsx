@@ -17,6 +17,7 @@ import { buildAxis, buildDot, buildKmvInfoLatex, buildLatex, buildNumber } from 
 import { KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
 import { useThetaSketchProgress } from '../../contexts/ThetaSketchProgressContext';
 import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
+import { registerCapture } from '../../utils/capture';
 
 const OPENING_DESCRIPTION = `
   Difference estimation works, but composition breaks: the operation uses shared θ = min(θ_A, θ_B), while the result may have fewer than K values, so inferred θ from the new sketch may not equal the operation θ.
@@ -239,8 +240,13 @@ const Main = ({ sketchA, sketchB, difference, k }: KmvDifferenceProps) => {
         nextTimeline.to({}, { duration: NARRATION_DUR[narrationSize - 1] ?? 1 }, NARRATION_START[narrationSize - 1] ?? narrationSize - 1);
 
         setTimeline(nextTimeline);
+        const unregisterCapture = registerCapture(nextTimeline, animationController.renderAnimationOnce, {
+            narration: NARRATION,
+            narrationStarts: NARRATION_START,
+        });
 
         return () => {
+            unregisterCapture();
             nextTimeline?.kill?.();
             disposeDualSceneResources(scene);
             clearScene(scene);
@@ -279,6 +285,7 @@ const Main = ({ sketchA, sketchB, difference, k }: KmvDifferenceProps) => {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="sm"
                 sx={{
                     position: 'fixed',
@@ -321,7 +328,7 @@ const Main = ({ sketchA, sketchB, difference, k }: KmvDifferenceProps) => {
                 )}
             </Container>
 
-            <div ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
+            <div ref={containerRef} data-capture-stage style={{ width: '100vw', height: '100vh' }} />
         </>
     );
 };
