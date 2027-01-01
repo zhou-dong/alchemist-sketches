@@ -1,10 +1,12 @@
 import React from 'react';
+import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { useNavigate } from 'react-router-dom';
 import { Box, Container, Fade, Paper, Stack, Typography } from '@mui/material';
 import { slideUp, useSpeech } from '@alchemist/shared';
 import TimelinePlayer from '@alchemist/theta-sketch/components/TimelinePlayer';
 import { calculateStepTimings } from '@alchemist/theta-sketch/utils/narration';
+import { isCaptureMode, registerCapture } from '../../utils/capture';
 
 import StepProgressIndicator from '../../components/StepProgressIndicator';
 import { KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
@@ -20,6 +22,11 @@ const NARRATION: Record<number, string> = {
     3: 'Difference has the same issue as intersection: estimation works, but the result is not safely composable for further set operations.',
     4: `Click next to see how KMV handles each set operation.`,
 };
+
+// Card transitions are real-time; in capture mode they must be instant so a frame never catches one mid-way.
+const CARD_TRANSITION = isCaptureMode()
+    ? 'none'
+    : 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease';
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
 
@@ -53,7 +60,23 @@ export default function KmvSetOperationsIntroPage() {
         });
 
         setTimeline(tl);
+
+        // Capture seeks suppress timeline callbacks, so set the visible step from the timeline time instead.
+        const unregisterCapture = registerCapture(
+            tl,
+            () => {
+                const t = tl.time();
+                const current = stepIds.filter((step) => (NARRATION_START[step] ?? 0) <= t).pop() ?? 0;
+                flushSync(() => {
+                    setUiStep(current);
+                    setCurrentNarration(NARRATION[current] ?? '');
+                });
+            },
+            { narration: NARRATION, narrationStarts: NARRATION_START },
+        );
+
         return () => {
+            unregisterCapture();
             tl.kill();
             stop();
         };
@@ -77,6 +100,7 @@ export default function KmvSetOperationsIntroPage() {
                 }}
             >
                 <Stack
+                    data-capture-stage
                     spacing={2.5}
                     direction="column"
                     alignItems="center"
@@ -95,7 +119,7 @@ export default function KmvSetOperationsIntroPage() {
                             visibility: uiStep >= 1 ? 'visible' : 'hidden',
                             transform: uiStep >= 1 ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.985)',
                             filter: uiStep >= 1 ? 'blur(0px)' : 'blur(3px)',
-                            transition: 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease',
+                            transition: CARD_TRANSITION,
                             willChange: 'opacity, transform, filter',
                             pointerEvents: uiStep >= 1 ? 'auto' : 'none',
                         }}
@@ -123,7 +147,7 @@ export default function KmvSetOperationsIntroPage() {
                             visibility: uiStep >= 2 ? 'visible' : 'hidden',
                             transform: uiStep >= 2 ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.985)',
                             filter: uiStep >= 2 ? 'blur(0px)' : 'blur(3px)',
-                            transition: 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease',
+                            transition: CARD_TRANSITION,
                             willChange: 'opacity, transform, filter',
                             pointerEvents: uiStep >= 2 ? 'auto' : 'none',
                         }}
@@ -151,7 +175,7 @@ export default function KmvSetOperationsIntroPage() {
                             visibility: uiStep >= 3 ? 'visible' : 'hidden',
                             transform: uiStep >= 3 ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.985)',
                             filter: uiStep >= 3 ? 'blur(0px)' : 'blur(3px)',
-                            transition: 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease',
+                            transition: CARD_TRANSITION,
                             willChange: 'opacity, transform, filter',
                             pointerEvents: uiStep >= 3 ? 'auto' : 'none',
                         }}
@@ -177,6 +201,7 @@ export default function KmvSetOperationsIntroPage() {
 
             <Fade in={!!currentNarration}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 130,
@@ -195,6 +220,7 @@ export default function KmvSetOperationsIntroPage() {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="sm"
                 sx={{
                     position: 'fixed',
