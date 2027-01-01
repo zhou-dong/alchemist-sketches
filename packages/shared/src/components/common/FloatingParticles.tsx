@@ -65,7 +65,7 @@ const FloatingParticle = ({ particle }: { particle: Particle }) => (
         : 'none',
       pointerEvents: 'none',
       zIndex: -1,
-      animation: `${particleFloat} ${15 + particle.id % 10}s ease-in-out infinite`,
+      animation: `${particleFloat} ${15 + particle.delay * 2}s ease-in-out infinite`,
       animationDelay: `${particle.delay}s`
     }}
   />
