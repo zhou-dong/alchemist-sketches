@@ -20,7 +20,8 @@ const BASE_URL = `http://localhost:${PORT}`;
 // Interactive controls in the web app carry `data-capture-hide`; they cannot be clicked in a video.
 const HIDE_CSS = '[data-capture-hide] { display: none !important; }';
 
-interface SceneEntry { id: string; path: string }
+/** `offsetY`: pixels to move the animation stage down in the video, to balance the empty space left by hidden controls. */
+interface SceneEntry { id: string; path: string; offsetY?: number }
 interface CaptureApi {
     duration: number;
     seek: (t: number) => void;
@@ -99,6 +100,7 @@ async function main() {
                 timeout: 30000,
             });
             await p.addStyleTag({ content: HIDE_CSS });
+            if (scene.offsetY) await p.addStyleTag({ content: `[data-capture-stage] { transform: translateY(${scene.offsetY}px); }` });
             return p;
         };
 
