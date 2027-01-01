@@ -61,7 +61,9 @@ export function calculateStepTimings(narrations: Record<number, string>, rate: n
     let cumulativeTime = 0;
     Object.entries(narrations).forEach(([key, narration]) => {
         const stepIndex = parseInt(key);
-        const duration = estimateNarrationDuration(narration, rate);
+        // Video capture (apps/video) injects real spoken lengths; otherwise use the estimate.
+        const duration = (typeof window !== 'undefined' && window.__narrationDurations?.[stepIndex])
+            || estimateNarrationDuration(narration, rate);
         durations[stepIndex] = duration;
         startTimes[stepIndex] = cumulativeTime;
         cumulativeTime += duration;
