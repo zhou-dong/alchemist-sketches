@@ -1,3 +1,4 @@
 [
-  { "id": "kmv-union", "path": "/sketches/theta/kmv-set-operations/union", "offsetY": 170 }
+  { "id": "kmv-union", "path": "/sketches/theta/kmv-set-operations/union", "offsetY": 170 },
+  { "id": "kmv-intersection", "path": "/sketches/theta/kmv-set-operations/intersection", "offsetY": 170 }
 ]
