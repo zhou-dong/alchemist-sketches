@@ -7,14 +7,15 @@ A multi-module monorepo for interactive visualizations of probabilistic data str
 ```
 alchemist-sketches/
 ├── apps/
-│   └── web/                      # Main Vite React application
-│       ├── src/
-│       │   ├── App.tsx           # Main app with routes
-│       │   ├── pages/            # Page components
-│       │   ├── contexts/         # App-specific contexts
-│       │   └── data/             # App-specific data
-│       ├── package.json
-│       └── vite.config.ts
+│   ├── web/                      # Main Vite React application
+│   │   ├── src/
+│   │   │   ├── App.tsx           # Main app with routes
+│   │   │   ├── pages/            # Page components
+│   │   │   ├── contexts/         # App-specific contexts
+│   │   │   └── data/             # App-specific data
+│   │   ├── package.json
+│   │   └── vite.config.ts
+│   └── video/                    # Renders lesson pages to MP4 (Playwright + ffmpeg)
 ├── packages/
 │   ├── shared/                   # Shared UI components and utilities
 │   │   └── src/
@@ -77,6 +78,17 @@ Preview the production build:
 ```bash
 npm run preview
 ```
+
+## Rendering Videos
+
+Lesson pages can be rendered to narrated MP4 files with the `apps/video` tool:
+
+```bash
+npx playwright install chromium   # once
+npm run capture -w @alchemist/video -- kmv-union
+```
+
+See [apps/video/README.md](apps/video/README.md) for options, how it works and how to add scenes.
 
 ## Deploy to Cloudflare Pages
 
