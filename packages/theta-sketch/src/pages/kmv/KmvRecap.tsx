@@ -29,19 +29,19 @@ interface NarrationSection {
 const NARRATION_SECTIONS: NarrationSection[] = [
     {
         id: 'insight',
-        text: "Quick recap. Order statistics tells us among N uniformly distributed values between 0 and 1, the K-th smallest item has an expected value of θ = K divided by N plus 1. K-th smallest estimation flips that relationship: observe theta, the K-th smallest value, and estimate the total count N approximately equals K divided by theta, minus 1.",
+        text: "Quick recap. Take N values spread evenly between 0 and 1. Order statistics says the K-th smallest value, which we call theta, is about K divided by N plus 1. We can flip this around. If we know theta and K, we can estimate N as K divided by theta, minus 1.",
     },
     {
         id: 'core-insight',
-        text: "Core insight. To use this in a data stream, we only need to maintain the K smallest hashes.",
+        text: "The key idea: in a data stream, we only need to keep the K smallest hash values.",
     },
     {
         id: 'requirements',
-        text: 'Requirements for Practice. To apply this in big data scenarios, we need two conditions. First, a Uniform Hash Function: hash values must be uniformly distributed between 0 and 1, ensuring equal probability for any value. Second, Sufficient Sample Size: N must be large enough for hash values to be evenly distributed across the interval.',
+        text: "To use this on real data, we need two things. First, a uniform hash function, so hash values are spread evenly between 0 and 1. Second, enough items, so the values really do spread out across the interval.",
     },
     {
         id: 'demo',
-        text: 'Next, we will build a KMV sketch and demonstrate how it works.',
+        text: "Next, let's build a KMV sketch and see how it works.",
     }
 ];
 
