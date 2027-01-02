@@ -19,6 +19,7 @@ import { ensureSpeechVoicesReady } from '../utils/speech';
 import StepProgressIndicator from '../components/StepProgressIndicator';
 import { slideUp } from '@alchemist/shared';
 import { useNavigate } from 'react-router-dom';
+import { registerCapture } from '../utils/capture';
 
 // Narration for each timeline step
 const STEP_NARRATIONS: Record<number, string> = {
@@ -266,6 +267,16 @@ function OrderStatisticsPageContent() {
         };
     }, [speakStep]);
 
+    // Video capture (apps/video): expose the timeline so the scene can be rendered frame by frame.
+    React.useEffect(
+        () =>
+            registerCapture(timelinePlayer, animationController.renderAnimationOnce, {
+                narration: STEP_NARRATIONS,
+                narrationStarts: STEP_START_TIMES,
+            }),
+        []
+    );
+
     // Redraw the scene when component mounts to ensure visibility
     React.useEffect(() => {
         animationController.renderAnimationOnce();
@@ -300,6 +311,7 @@ function OrderStatisticsPageContent() {
             {/* Subtitle Display */}
             <Fade in={!!currentNarration}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 120,
@@ -324,6 +336,7 @@ function OrderStatisticsPageContent() {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="md"
                 sx={{
                     position: 'fixed',
@@ -371,7 +384,7 @@ function OrderStatisticsPageContent() {
                 />
             </Container>
 
-            <div ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
+            <div data-capture-stage ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
         </>
     );
 }
