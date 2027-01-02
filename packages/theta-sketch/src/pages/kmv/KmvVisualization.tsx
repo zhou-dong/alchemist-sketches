@@ -75,7 +75,13 @@ interface TimelineEntry {
     estimated: number;
     circle: any;
     updatedThetaX: number;
+    hash: number;
+    // Step at which this dot stops counting (ignored on arrival, or pushed out when theta drops below it); null if it never does.
+    invalidAt: number | null;
 }
+
+// A dot that no longer counts fades to this opacity.
+const INVALID_OPACITY = 0.2;
 
 // Build timeline entries from hash values
 const buildTimelineEntries = (size: number, k: number, { axisWidth, xAlign, axisY }: Layout): TimelineEntry[] => {
@@ -95,10 +101,13 @@ const buildTimelineEntries = (size: number, k: number, { axisWidth, xAlign, axis
     const hashValues = buildHashValues(size);
 
     let previousThetaX = axisWidth + xAlign;
-    return hashValues.map((hash, index) => {
+    const entries: TimelineEntry[] = hashValues.map((hash, index) => {
         const x = hash * axisWidth + xAlign;
         const id = "circle_" + index;
-        const newCircle = circle(id, radius, { x, y: axisY }, circleStyle);
+        // Each dot gets its own material so it can fade on its own.
+        const dotMaterial = circleStyle.clone();
+        dotMaterial.transparent = true;
+        const newCircle = circle(id, radius, { x, y: axisY }, dotMaterial);
         const sortedHashes = hashValues.slice(0, index + 1).sort((a, b) => a - b);
         const n: number = index + 1;
         const theta: number = k > n ? 1 : sortedHashes[k - 1];
@@ -108,8 +117,18 @@ const buildTimelineEntries = (size: number, k: number, { axisWidth, xAlign, axis
         const updatedThetaX = thetaX - previousThetaX;
         previousThetaX = thetaX;
 
-        return { id, k, theta, n, estimated, updatedThetaX, circle: newCircle };
+        return { id, k, theta, n, estimated, updatedThetaX, circle: newCircle, hash, invalidAt: null as number | null };
     });
+
+    // A dot counts while its hash is at most the current theta; once theta drops below it, it no longer counts.
+    entries.forEach((step, j) => {
+        for (let i = 0; i <= j; i++) {
+            if (entries[i].invalidAt === null && entries[i].hash > step.theta) {
+                entries[i].invalidAt = j;
+            }
+        }
+    });
+    return entries;
 }
 
 // Build GSAP timeline from entries
@@ -117,7 +136,7 @@ const buildTimeline = (entries: TimelineEntry[], { height }: Layout, startOffset
     const timeline: any[] = [];
 
     entries.forEach((entry, index) => {
-        const { id, k, theta, n, estimated, updatedThetaX } = entry;
+        const { id, k, theta, n, estimated, updatedThetaX, invalidAt } = entry;
         const t = startOffset + index + 2; // Timeline position with offset
         timeline.push(
             at(t).animate(id, { position: { y: `+=${height}` } }, { duration: 1 })
@@ -140,6 +159,13 @@ const buildTimeline = (entries: TimelineEntry[], { height }: Layout, startOffset
         timeline.push(
             at(t).animate("theta_value", { position: { x: `+=${updatedThetaX}` } }, { duration: 1 })
         );
+        if (invalidAt !== null) {
+            // Ignored dots fade once they have landed; pushed-out dots fade as theta moves past them.
+            const fadeTime = startOffset + invalidAt + 2 + (invalidAt === index ? 1 : 0);
+            timeline.push(
+                at(fadeTime).animate(id, { material: { opacity: INVALID_OPACITY } }, { duration: 0.5 })
+            );
+        }
     });
 
     return timeline;
@@ -160,6 +186,7 @@ Theta is the K-th smallest value, shown by the vertical line.
 
 The rules are simple. If the sketch is not full, add the new value.
 If it is full, compare the new value to theta. If it is smaller, add it and remove the largest stored value. If it is larger, ignore it.
+Values that are ignored or removed fade out.
 
 As more items arrive, the estimate is K divided by theta, minus 1.
 
