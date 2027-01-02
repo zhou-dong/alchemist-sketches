@@ -18,16 +18,16 @@ import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
 import { registerCapture } from '../../utils/capture';
 
 const NARRATION: Record<number, string> = {
-    0: `On this page, we compute intersection using Theta Sketch. Each sketch stores both retained values and theta explicitly.`,
-    1: `For intersection, we use the operation threshold theta equals min of theta A and theta B, and estimate with m divided by theta.`,
-    2: `This is Sketch A with its retained values and stored theta.`,
-    3: `This is Sketch B with its retained values and stored theta.`,
-    4: `This is the intersection result sketch, which starts empty.`,
-    5: `We compute the theta by taking the minimum of theta A and theta B.`,
-    6: `We add the values, which are below the computed theta, from Sketch A and Sketch B into the intersection result sketch.`,
-    7: `We keep only values that appear in both sketches below the computed theta.`,
-    8: `Finally, we store the computed theta in the result and compute the estimate.`,
-    9: `Because theta is stored explicitly, this intersection result is composable for further set operations like union or difference.`,
+    0: "Let's compute an intersection using Theta Sketch. Each sketch stores both retained values and theta explicitly.",
+    1: "We use one shared theta, the smaller of theta A and theta B. The estimate is m divided by theta, where m is the number of values we keep.",
+    2: "Here's Sketch A, with its retained values and stored theta.",
+    3: "Here's Sketch B, with its retained values and stored theta.",
+    4: "Here's the intersection result sketch, which starts empty.",
+    5: "First, we find the shared theta: the smaller of theta A and theta B.",
+    6: "We add the values from Sketch A and Sketch B that are below this theta into the result sketch.",
+    7: "We keep only the values that appear in both sketches.",
+    8: "Finally, we store this theta in the result and compute the estimate.",
+    9: "Because theta is stored, we can use this result for another set operation, like union or difference. That's the power of storing theta.",
 };
 
 const intersectionFormula = (theta: number, m: number, estimated: number) => {
