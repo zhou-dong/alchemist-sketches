@@ -1,11 +1,13 @@
 import { Box, Typography, Button } from '@mui/material';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { slideUp } from '@alchemist/shared';
 import EastIcon from '@mui/icons-material/East';
 import NarrationPlayer from '../components/NarrationPlayer';
 import StepProgressIndicator from '../components/StepProgressIndicator';
 import { useThetaSketchProgress } from '../contexts/ThetaSketchProgressContext';
+import { registerCapture } from '../utils/capture';
+import { calculateStepTimings } from '../utils/narration';
 
 // Narration content
 const NARRATION_CONTENT = `
@@ -20,9 +22,23 @@ Don't be intimidated by the math, the ideas are surprisingly straightforward, re
 When you're ready, click begin to start the journey.
 `.trim();
 
+// Video capture (apps/video): the whole page is one narration step, so the video is as long as the speech.
+const { totalDuration: NARRATION_DURATION } = calculateStepTimings({ 0: NARRATION_CONTENT }, 1);
+
 export const ThetaSketchWelcome = () => {
     const navigate = useNavigate();
     const { completeStep } = useThetaSketchProgress();
+
+    // There is no GSAP timeline here (only CSS animations, which seek pins), so register a stand-in for its length.
+    useEffect(
+        () =>
+            registerCapture(
+                { duration: () => NARRATION_DURATION, pause: () => { }, time: () => { } },
+                () => { },
+                { narration: { 0: NARRATION_CONTENT }, narrationStarts: { 0: 0 } },
+            ),
+        []
+    );
 
     const handleDiveIn = useCallback(
         () => {
@@ -48,6 +64,7 @@ export const ThetaSketchWelcome = () => {
 
             {/* Main Content - Slightly above center for better visual balance */}
             <Box
+                data-capture-stage
                 sx={{
                     flex: 1,
                     display: 'flex',
@@ -122,7 +139,12 @@ export const ThetaSketchWelcome = () => {
                     A journey from Order Statistics, K-th Smallest Estimation, and KMV, then on to Theta Sketch.
                 </Typography>
 
-                <Box sx={{ animation: `${slideUp} 1s ease-out 0.7s both` }}>
+                <Box
+                    data-capture-hide
+                    sx={{
+                        animation: `${slideUp} 1s ease-out 0.7s both`
+                    }}
+                >
                     <Button
                         variant="contained"
                         size="large"
@@ -134,17 +156,19 @@ export const ThetaSketchWelcome = () => {
                 </Box>
             </Box>
 
-            <Box sx={{
-                position: 'fixed',
-                bottom: window.innerHeight / 20,
-                left: 0,
-                right: 0,
-                zIndex: 10,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                animation: `${slideUp} 1s ease-out 1s both`,
-            }}>
+            <Box
+                data-capture-hide
+                sx={{
+                    position: 'fixed',
+                    bottom: window.innerHeight / 20,
+                    left: 0,
+                    right: 0,
+                    zIndex: 10,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    animation: `${slideUp} 1s ease-out 1s both`,
+                }}>
                 <NarrationPlayer
                     content={NARRATION_CONTENT}
                     rate={1}
