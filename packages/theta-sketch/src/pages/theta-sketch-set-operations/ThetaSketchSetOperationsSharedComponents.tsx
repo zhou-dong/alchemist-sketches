@@ -3,6 +3,7 @@ import { Box, Typography } from "@mui/material";
 export function ThetaSketchSetOperationHeader({ title, description }: { title: string, description: string }) {
     return (
         <Box
+            data-capture-stage
             sx={{
                 position: 'fixed',
                 top: window.innerHeight / 20,
