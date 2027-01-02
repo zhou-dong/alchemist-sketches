@@ -12,15 +12,15 @@ import StepProgressIndicator from '../../components/StepProgressIndicator';
 import { KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
 
 const DESCRIPTION = `
-KMV supports union, intersection, and difference estimation. But it does not store θ in its result, so the result might not be used in further set operations.
+KMV can do all three set operations: union, intersection, and difference. The catch is that after an intersection or a difference, we can't use the result for another operation.
 `;
 
 const NARRATION: Record<number, string> = {
-    0: 'This page introduces KMV set operations.' + DESCRIPTION,
-    1: 'Union is composable in KMV because the result still keeps K values, so theta can be recovered from the maximum stored value.',
-    2: 'Intersection estimation works, but it uses shared theta equal to min of theta A and theta B. The result may have fewer than K values, so inferred theta from the result may not match the operation theta.',
-    3: 'Difference has the same issue as intersection: estimation works, but the result is not safely composable for further set operations.',
-    4: `Click next to see how KMV handles each set operation.`,
+    0: "KMV can do all three set operations: union, intersection, and difference. Each one gives us an answer. But there is a catch. Sometimes we can't use that answer for another operation. Let's see when.",
+    1: "Union works, and we can use the result again. The result keeps exactly K values. KMV works out theta from the biggest one, and it is the right theta.",
+    2: "Intersection works too, and we get the answer. But the result has fewer than K values. KMV works out theta from them, and gets the wrong theta. So we can't use this result for another operation.",
+    3: "Difference works too, and we get the answer. It has the same catch, for the same reason.",
+    4: "Next, we look at each operation, starting with union.",
 };
 
 // Card transitions are real-time; in capture mode they must be instant so a frame never catches one mid-way.
@@ -103,7 +103,7 @@ export default function KmvSetOperationsIntroPage() {
                     data-capture-stage
                     spacing={2.5}
                     direction="column"
-                    alignItems="center"
+                    alignItems="stretch"
                     justifyContent="center"
                     sx={{
                         width: '100%',
@@ -132,11 +132,10 @@ export default function KmvSetOperationsIntroPage() {
                             }}
                         >
                             <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1 }}>
-                                Union (A ∪ B): composable in KMV
+                                Union (A ∪ B): works, and the result can be used again
                             </Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                                After merge + dedupe + keep K smallest values, the union result is still a valid KMV sketch. The threshold can be inferred from
-                                the new sketch as max(values), so further set operations remain safe.
+                                The result has exactly K values, so θ can be inferred as max(values).
                             </Typography>
                         </Paper>
                     </Box>
@@ -160,11 +159,10 @@ export default function KmvSetOperationsIntroPage() {
                             }}
                         >
                             <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1 }}>
-                                Intersection (A ∩ B): estimation works, but the result might not be composable for further set operations
+                                Intersection (A ∩ B): works, but the result can't be used again
                             </Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                                Intersection uses a shared threshold θ = min(θ_A, θ_B). The resulting sketch might contain fewer than K values, so inferring θ from
-                                that new sketch might not recover the θ used by the operation, so the result is not composable.
+                                It uses a shared θ = min(θ_A, θ_B), but the result has fewer than K values, so the θ inferred from it is wrong.
                             </Typography>
                         </Paper>
                     </Box>
@@ -188,11 +186,10 @@ export default function KmvSetOperationsIntroPage() {
                             }}
                         >
                             <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1 }}>
-                                Difference (A ∖ B): estimation works, but the same limitation as intersection
+                                Difference (A ∖ B): works, but the result can't be used again
                             </Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                                Same as intersection, difference uses shared θ = min(θ_A, θ_B). The new sketch might have fewer than K values, so inferred θ from the result is
-                                not guaranteed to be the original operation θ. That breaks safe chaining for further set operations.
+                                It also uses the shared θ, and the result also has fewer than K values.
                             </Typography>
                         </Paper>
                     </Box>

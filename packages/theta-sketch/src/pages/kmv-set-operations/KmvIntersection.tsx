@@ -19,18 +19,16 @@ import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
 import { registerCapture } from '../../utils/capture';
 
 const OPENING_DESCRIPTION = `
-  Intersection estimation works, but composition breaks: the operation uses shared θ = min(θ_A, θ_B), while the result may have fewer than K values, so inferred θ from the new sketch may not equal the operation θ.
-   The fix is to store θ explicitly in the result.
+  The intersection is the set of items in both streams, which KMV can compute with one shared θ = min(θ_A, θ_B). But KMV does not store θ, so the result sketch must infer it from its own values. With fewer than K items, that θ is wrong, so we can't use the result for another operation.
 `;
 
 const OPENING_NARRATION_0 = `
-  Intersection estimation works, but composition breaks.
-  In intersection, theta is not inferred from result values; it is the shared threshold min(theta A, theta B).
+  On this page we estimate an intersection, the items that appear in both streams, using two KMV sketches.
 `;
 
 const OPENING_NARRATION_1 = `
-  Because the intersection result may have fewer than K values, so inferred theta from the new sketch may not match the operation theta.
-  To support further set operations, we must store theta explicitly in the result.
+  Each sketch normally infers theta from its own K-th smallest value.
+  For an intersection we use one shared theta, the smaller of the two, because below that value both sketches know every hash, so the comparison is fair.
 `;
 
 const NARRATION: Record<number, string> = {
@@ -39,10 +37,10 @@ const NARRATION: Record<number, string> = {
     2: `Let's see how it works. This is Sketch A, which keeps the K smallest hash values from stream A.`,
     3: `This is Sketch B, which keeps the K smallest hash values from stream B.`,
     4: "This is the intersection sketch. It starts empty.",
-    5: "We add values from Sketch A and Sketch B.",
-    6: "Then we keep only values that appear in both sketches.",
-    7: "Finally we will calculate the theta and the estimated number of distinct values in the intersection sketch.",
-    8: "For intersection, theta is not inferred from result values; it is min(theta A, theta B). So we should store theta explicitly to make the result composable for further set operations.",
+    5: "We put the values from both sketches into the intersection sketch.",
+    6: "Then we keep only the values that appear in both sketches. The result sketch ends up with fewer than K values.",
+    7: "The estimate is m, the number of common values, divided by the shared theta.",
+    8: "There is a catch. KMV does not store theta, so it infers theta from the result sketch. The result has fewer than K values, so the inferred theta is wrong. So we can't use this result for another operation. We will fix this on the next page.",
 };
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
@@ -129,9 +127,8 @@ const Main = ({ sketchA, sketchB, intersection, k }: KmvIntersectionProps) => {
         const latexLimit = buildLatex(
             cY - 140,
             `\\begin{align*}
-& \\theta_1 = \\min(\\theta_A,\\theta_B) = ${commonTheta.toFixed(2)} \\\\
-& \\theta_2 = \\max(v_1,\\dots,v_k) = ${Math.max(...intersection.values).toFixed(2)} \\\\
-& \\theta \\space  = \\theta_2 \\space (\\text{should save } \\theta \\space \\text{ for further operations})
+& \\theta_1 = \\min(\\theta_A,\\theta_B) = ${commonTheta.toFixed(2)} \\space (\\text{the shared } \\theta) \\\\
+& \\theta_2 = \\max(v_1,\\dots,v_k) = ${Math.max(...intersection.values).toFixed(2)} \\space (\\text{what a KMV sketch would infer from the result})
 \\end{align*}`,
             0
         );

@@ -17,8 +17,8 @@ The limit of KMV intersection and difference operations is that the result canno
 
 const NARRATION: Record<number, string> = {
     0: 'This page summarizes the KMV limitation and the Theta Sketch solution.',
-    1: 'For intersection and difference, KMV uses a shared theta, min of theta A and theta B. But KMV stores only values, and the result may have fewer than K values.',
-    2: 'So theta inferred from the result may not match the operation theta, and composition breaks. The fix is to store theta explicitly with the retained values. That is Theta Sketch.',
+    1: 'For intersection and difference, KMV uses a shared theta, min of theta A and theta B. KMV does not store theta; it only infers theta from the stored values, and the result may have fewer than K values.',
+    2: 'So theta inferred from the result may not match the operation theta, and composition breaks. The fix is to store theta explicitly with the retained values. KMV does not do this, but Theta Sketch does.',
 };
 
 // Fades are real-time transitions; in capture mode they must be instant so a frame never catches one mid-way.
