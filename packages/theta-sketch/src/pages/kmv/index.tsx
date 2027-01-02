@@ -8,6 +8,10 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import LightbulbIcon from '@mui/icons-material/Lightbulb';
 import KmvVisualization from './KmvVisualization';
+import { captureParam } from '../../utils/capture';
+
+// Stage names, in flow order, so video capture can open a given stage with ?capture=1&stage=demo.
+const STAGES = ['recap', 'config', 'demo'];
 
 function ThetaSketchPageContent() {
     const theme = useTheme();
@@ -17,7 +21,7 @@ function ThetaSketchPageContent() {
     const [streamSize, setStreamSize] = React.useState(defaultStreamSize);
 
     // Progressive flow step: 0 = intro/recap, 1 = setup (implementation + config), 2 = demo
-    const [flowStep, setFlowStep] = React.useState<number>(0);
+    const [flowStep, setFlowStep] = React.useState<number>(Math.max(0, STAGES.indexOf(captureParam('stage') ?? '')));
     const iconColor = (step: number) => (flowStep === step ? theme.palette.primary.main : theme.palette.text.disabled);
 
     return (

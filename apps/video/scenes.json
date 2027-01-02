@@ -2,6 +2,7 @@
   { "id": "theta-sketch-welcome", "path": "/sketches/theta", "offsetY": 135 },
   { "id": "order-statistics", "path": "/sketches/theta/order-statistics", "offsetY": 100 },
   { "id": "kth-smallest-estimation", "path": "/sketches/theta/kse", "offsetY": 100 },
+  { "id": "kmv-demo", "path": "/sketches/theta/kmv?stage=demo", "offsetY": 150 },
   { "id": "kmv-set-operations-intro", "path": "/sketches/theta/kmv-set-operations/intro", "offsetY": 170 },
   { "id": "kmv-union", "path": "/sketches/theta/kmv-set-operations/union", "offsetY": 170 },
   { "id": "kmv-intersection", "path": "/sketches/theta/kmv-set-operations/intersection", "offsetY": 170 },

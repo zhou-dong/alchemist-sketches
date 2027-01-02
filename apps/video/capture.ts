@@ -95,7 +95,9 @@ async function main() {
             p.on('pageerror', (e) => console.error('[page error]', e.message));
             // Real narration lengths (seconds per step), read by the page before its timeline is built.
             if (stepSlots) await p.addInitScript((slots) => { (window as unknown as { __narrationDurations: unknown }).__narrationDurations = slots; }, stepSlots);
-            await p.goto(`${BASE_URL}${scene.path}?capture=1`);
+            const url = new URL(scene.path, BASE_URL);
+            url.searchParams.set('capture', '1');
+            await p.goto(url.toString());
             await p.waitForFunction(() => Boolean((window as unknown as { __capture?: CaptureApi }).__capture), undefined, {
                 timeout: 30000,
             });

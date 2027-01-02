@@ -16,6 +16,7 @@ import { useOrthographicImmediateResize } from '@alchemist/theta-sketch/hooks/us
 import { ensureSpeechVoicesReady } from '@alchemist/theta-sketch/utils/speech';
 import * as THREE from 'three';
 import { useNavigate } from 'react-router-dom';
+import { registerCapture } from '../../utils/capture';
 import StepProgressIndicator from '@alchemist/theta-sketch/components/StepProgressIndicator';
 
 // Scene dimensions
@@ -141,6 +142,24 @@ const renderer = createDualRenderer();
 const camera = createOrthographicCamera();
 const scene = new DualScene();
 const animationController = new AnimationController(renderer, scene, camera);
+
+// Intro narration (explains what this page shows); it plays while the animation runs.
+// Includes the implementation rules from KmvIntroCard (but as audio only).
+const buildIntroNarration = (k: number) => `On this page, we simulate KMV on a stream.
+Each dot is an item hashed into a value between 0 and 1 and placed on the number line.
+KMV keeps only the K smallest hash values in memory, here K equals ${k}.
+Theta is the current K-th smallest value, shown by the vertical line.
+
+Implementation rules: if the sketch is not full yet, add the new hash. 
+If the sketch is full, compare the new hash to theta; if it is smaller than theta, add it and remove the largest stored value; if it is larger than theta, ignore it.
+
+As more items arrive, the estimate updates as N-hat equals K divided by theta, minus 1.
+
+Please enjoy watching the sketch update on the number line.
+`;
+
+// When the intro narration starts on the timeline (seconds).
+const INTRO_START = 0.5;
 
 interface KmvVisualizationProps {
     k: number;
@@ -343,6 +362,22 @@ export default function KmvVisualization({
         }
     }, [k, streamSize]);
 
+    // Video capture (apps/video): expose the timeline once it is built. The video must also last as long as
+    // the spoken intro, which can be longer than the animation.
+    React.useEffect(() => {
+        if (!timeline) return;
+        const speechSeconds = window.__narrationDurations?.[0] ?? 0;
+        return registerCapture(
+            {
+                duration: () => Math.max(timeline.duration(), INTRO_START + speechSeconds),
+                pause: () => timeline.pause(),
+                time: (t: number, suppressEvents?: boolean) => timeline.time(t, suppressEvents),
+            },
+            animationController.renderAnimationOnce,
+            { narration: { 0: buildIntroNarration(k) }, narrationStarts: { 0: INTRO_START } },
+        );
+    }, [timeline, k]);
+
     useOrthographicImmediateResize(renderer, camera as THREE.OrthographicCamera, {
         onResize: () => animationController.renderAnimationOnce(),
     });
@@ -353,20 +388,7 @@ export default function KmvVisualization({
         clearScene(scene);
         animationController.renderAnimationOnce();
 
-        // Intro narration (explains what this page shows) — plays while the animation runs.
-        // Includes the implementation rules from KmvIntroCard (but as audio only).
-        const introNarration = `On this page, we simulate KMV on a stream.
-Each dot is an item hashed into a value between 0 and 1 and placed on the number line.
-KMV keeps only the K smallest hash values in memory, here K equals ${k}.
-Theta is the current K-th smallest value, shown by the vertical line.
-
-Implementation rules: if the sketch is not full yet, add the new hash. 
-If the sketch is full, compare the new hash to theta; if it is smaller than theta, add it and remove the largest stored value; if it is larger than theta, ignore it.
-
-As more items arrive, the estimate updates as N-hat equals K divided by theta, minus 1.
-
-Please enjoy watching the sketch update on the number line.
-`;
+        const introNarration = buildIntroNarration(k);
         const animationStartTime = 0;
 
         const entries = buildTimelineEntries(streamSize, k);
@@ -394,7 +416,7 @@ Please enjoy watching the sketch update on the number line.
         // Brief introduction about this page - starts at the beginning
         newTimeline.call(() => {
             speakIntro(introNarration);
-        }, [], 0.5);
+        }, [], INTRO_START);
 
         setTimeline(newTimeline);
         onBuildComplete?.();
@@ -411,6 +433,7 @@ Please enjoy watching the sketch update on the number line.
             {/* Subtitle display for current narration */}
             <Fade in={!!currentSubtitle}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 120,
@@ -439,6 +462,7 @@ Please enjoy watching the sketch update on the number line.
             {/* Timeline Player */}
             {timeline && (
                 <Container
+                    data-capture-hide
                     maxWidth="sm"
                     sx={{
                         position: 'fixed',
@@ -489,7 +513,7 @@ Please enjoy watching the sketch update on the number line.
             )}
 
             {/* Three.js Canvas Container */}
-            <div ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
+            <div data-capture-stage ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
         </>
     );
 }
