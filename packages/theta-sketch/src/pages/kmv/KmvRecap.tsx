@@ -392,9 +392,9 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
                         >
                             To apply this in big data scenarios, we need two things:
                             <br />
-                            <Box component="strong" sx={{ color: 'text.primary' }}>1. A uniform hash function.</Box> Hash values are spread evenly between 0 and 1.
+                            <Box component="span" sx={{ color: 'text.primary' }}>1. A uniform hash function.</Box> Hash values are spread evenly between 0 and 1.
                             <br />
-                            <Box component="strong" sx={{ color: 'text.primary' }}>2. Enough items.</Box> N is large enough for the values to spread out across the interval.
+                            <Box component="span" sx={{ color: 'text.primary' }}>2. Enough items.</Box> N is large enough for the values to spread out across the interval.
                         </Typography>
                     </StepSection>
                 </Box>
