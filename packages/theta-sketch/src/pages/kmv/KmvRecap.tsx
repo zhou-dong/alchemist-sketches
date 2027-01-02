@@ -1,10 +1,8 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { Box, Typography, alpha, useTheme, Grid, Container, IconButton, Slider, Stack, Tooltip, Paper, Fade } from '@mui/material';
+import { Box, Typography, alpha, useTheme, Container, IconButton, Slider, Stack, Tooltip, Paper, Fade } from '@mui/material';
 import { useSpeech } from '@alchemist/shared';
 import { slideUp } from '@alchemist/shared';
-import * as Tag from '@mui/icons-material/Tag';
-import * as ScatterPlot from '@mui/icons-material/ScatterPlot';
 import * as SkipNext from '@mui/icons-material/SkipNext';
 import * as Replay from '@mui/icons-material/Replay';
 import * as PlayArrow from '@mui/icons-material/PlayArrow';
@@ -15,8 +13,6 @@ import { calculateStepTimings } from '../../utils/narration';
 
 const SkipNextIcon = SkipNext.default as unknown as React.ElementType;
 const ReplayIcon = Replay.default as unknown as React.ElementType;
-const TagIcon = Tag.default as unknown as React.ElementType;
-const ScatterPlotIcon = ScatterPlot.default as unknown as React.ElementType;
 const PlayIcon = PlayArrow.default as unknown as React.ElementType;
 const PauseIcon = Pause.default as unknown as React.ElementType;
 
@@ -51,78 +47,6 @@ const { startTimes: SECTION_STARTS, totalDuration: SECTION_TOTAL_DURATION } = ca
 
 // Card fades are real-time transitions; in capture mode they must be instant so a frame never catches one mid-way.
 const FADE_MS = isCaptureMode() ? 0 : 600;
-
-interface InfoCardProps {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-    isActive?: boolean;
-    accent?: 'primary' | 'secondary' | 'info';
-}
-
-function InfoCard({ icon, title, description, isActive = false, accent = 'primary' }: InfoCardProps) {
-    const theme = useTheme();
-    const accentColor = theme.palette[accent].main;
-
-    return (
-        <Box
-            sx={{
-                display: 'flex',
-                gap: 1.5,
-                p: 2,
-                borderRadius: 2,
-                border: `1px solid ${alpha(accentColor, isActive ? 0.5 : 0.15)}`,
-                background: 'transparent',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                height: '100%',
-                boxShadow: isActive ? `0 4px 20px ${alpha(accentColor, 0.15)}` : 'none',
-                '&:hover': {
-                    background: alpha(accentColor, 0.08),
-                    borderColor: alpha(accentColor, 0.3),
-                    transform: 'translateY(-2px)',
-                    boxShadow: `0 6px 20px ${alpha(accentColor, 0.1)}`,
-                },
-            }}
-        >
-            <Box
-                sx={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 1.5,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: alpha(accentColor, isActive ? 0.2 : 0.1),
-                    color: accentColor,
-                    flexShrink: 0,
-                }}
-            >
-                {icon}
-            </Box>
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography
-                    variant="subtitle1"
-                    sx={{
-                        fontWeight: 600,
-                        mb: 0.25,
-                        color: 'text.primary',
-                    }}
-                >
-                    {title}
-                </Typography>
-                <Typography
-                    variant="body1"
-                    sx={{
-                        lineHeight: 1.5,
-                        color: 'text.secondary',
-                    }}
-                >
-                    {description}
-                </Typography>
-            </Box>
-        </Box>
-    );
-}
 
 interface StepSectionProps {
     title: string;
@@ -462,33 +386,18 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
                         isActive={isSectionActive('requirements')}
                     >
                         <Typography
-                            variant="subtitle1"
+                            variant="body1"
                             sx={{
+                                lineHeight: 1.8,
                                 color: 'text.secondary',
-                                mb: 2,
                             }}
                         >
-                            To apply this in big data scenarios, we need these conditions:
+                            To apply this in big data scenarios, we need two things:
+                            <br />
+                            <strong>1. A uniform hash function.</strong> Hash values are spread evenly between 0 and 1.
+                            <br />
+                            <strong>2. Enough items.</strong> N is large enough for the values to spread out across the interval.
                         </Typography>
-
-                        <Grid container spacing={2}>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <InfoCard
-                                    icon={<TagIcon sx={{ fontSize: 22 }} />}
-                                    title="Uniform Hash Function"
-                                    description="Hash values uniformly distributed in (0,1), ensuring equal probability for any value."
-                                    isActive={isSectionActive('requirements')}
-                                />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <InfoCard
-                                    icon={<ScatterPlotIcon sx={{ fontSize: 22 }} />}
-                                    title="Sufficient Sample Size"
-                                    description="N large enough for hash values to be evenly distributed across the interval."
-                                    isActive={isSectionActive('requirements')}
-                                />
-                            </Grid>
-                        </Grid>
                     </StepSection>
                 </Box>
             </Fade>
