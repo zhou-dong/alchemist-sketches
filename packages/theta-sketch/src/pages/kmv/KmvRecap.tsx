@@ -64,7 +64,6 @@ function StepSection({ title, children, isLast = false, isActive = false }: Step
                 display: 'flex',
                 gap: 2.5,
                 transition: 'all 0.3s ease',
-                opacity: isActive ? 1 : 0.6,
                 transform: isActive ? 'scale(1)' : 'scale(0.98)',
             }}
         >
@@ -84,9 +83,7 @@ function StepSection({ title, children, isLast = false, isActive = false }: Step
                         height: '100%',
                         minHeight: 60,
                         borderRadius: 1.5,
-                        background: isActive
-                            ? `linear-gradient(to bottom, ${theme.palette.primary.main} 0%, ${alpha(theme.palette.primary.main, 0.3)} 100%)`
-                            : alpha(theme.palette.primary.main, 0.15),
+                        background: `linear-gradient(to bottom, ${theme.palette.primary.main} 0%, ${alpha(theme.palette.primary.main, 0.3)} 100%)`,
                         boxShadow: isActive ? `0 0 8px ${alpha(theme.palette.primary.main, 0.4)}` : 'none',
                         transition: 'all 0.3s ease',
                     }}
@@ -100,7 +97,7 @@ function StepSection({ title, children, isLast = false, isActive = false }: Step
                     sx={{
                         fontWeight: 600,
                         mb: 1.5,
-                        color: isActive ? 'text.primary' : 'text.secondary',
+                        color: isActive ? 'primary.main' : 'text.primary',
                         letterSpacing: '0.01em',
                         transition: 'all 0.3s ease',
                     }}
