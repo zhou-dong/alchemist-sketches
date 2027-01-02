@@ -62,11 +62,27 @@ npm run capture -w @alchemist/video -- kmv-union --no-build --no-audio --fps 10 
 > Every render writes to `out/<scene-id>.mp4`, including partial test renders. A short preview
 > overwrites your last full render of the same scene.
 
+## Combining scenes into one video
+
+Once the scenes you want are rendered, join them:
+
+```bash
+npm run combine -w @alchemist/video
+```
+
+This writes `out/full.mp4`. The order is the order of the entries in [scenes.json](scenes.json), so
+reorder that file to reorder the video. An optional argument sets the output name
+(`-- my-cut` writes `out/my-cut.mp4`). The command stops and lists any scene that has not been
+rendered yet. It copies the streams without re-encoding, so it is fast, but it needs every scene
+rendered with the same options (resolution, fps). If you hear a click at a join, re-encode instead of copying.
+Re-run it after re-rendering any scene.
+
 ## Output
 
 Everything is in `apps/video/out/` (git-ignored):
 
 - `<scene-id>.mp4`: the finished video.
+- `full.mp4`: all scenes joined (from `npm run combine`).
 - `<scene-id>.narration.wav`: the mixed narration track (also muxed into the MP4).
 - `audio-cache/`: one WAV per narration step, keyed by a hash of the text and voice. Unchanged
   steps are not regenerated. Delete the folder to force new speech.
@@ -103,6 +119,7 @@ Everything is in `apps/video/out/` (git-ignored):
 |---|---|
 | [capture.ts](capture.ts) | CLI: build and serve the web app, drive Playwright, run ffmpeg |
 | [audio.ts](audio.ts) | Speech (`say`), clip durations, mixing into one track |
+| [combine.ts](combine.ts) | CLI: join the rendered scenes, in `scenes.json` order, into one MP4 |
 | [scenes.json](scenes.json) | Scenes that can be rendered: `id`, page `path`, optional `offsetY` |
 
 ## Adding another scene

@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "capture": "tsx capture.ts"
+    "capture": "tsx capture.ts",
+    "combine": "tsx combine.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

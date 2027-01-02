@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["capture.ts", "audio.ts"]
+  "include": ["capture.ts", "audio.ts", "combine.ts"]
 }
