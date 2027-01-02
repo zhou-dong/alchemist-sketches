@@ -13,5 +13,6 @@
   { "id": "theta-set-operations-intro", "path": "/sketches/theta/set-operations/intro", "offsetY": 170 },
   { "id": "theta-union", "path": "/sketches/theta/set-operations/union", "offsetY": 170 },
   { "id": "theta-intersection", "path": "/sketches/theta/set-operations/intersection", "offsetY": 170 },
-  { "id": "theta-difference", "path": "/sketches/theta/set-operations/difference", "offsetY": 170 }
+  { "id": "theta-difference", "path": "/sketches/theta/set-operations/difference", "offsetY": 170 },
+  { "id": "theta-finish", "path": "/sketches/theta/set-operations/finish", "offsetY": 65 }
 ]

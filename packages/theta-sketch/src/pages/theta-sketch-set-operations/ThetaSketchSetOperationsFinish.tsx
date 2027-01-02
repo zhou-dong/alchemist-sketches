@@ -3,9 +3,11 @@ import { keyframes } from '@mui/system';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import NarrationPlayer from '@alchemist/theta-sketch/components/NarrationPlayer';
 import { slideUp } from '@alchemist/shared/components/common/NeoGlassComponents';
+import { isCaptureMode, registerCapture } from '../../utils/capture';
+import { calculateStepTimings } from '../../utils/narration';
 
 const confettiFall = keyframes`
   0% { transform: translateY(-12vh) rotate(0deg); opacity: 0; }
@@ -78,6 +80,10 @@ The journey took you from Order Statistics, K-th Smallest Estimation, KMV, and T
 You now understand how Theta Sketch works.
 Free feel to retake the course or explore the other sketches.
 `;
+
+// Video capture (apps/video): the whole page is one narration step; the video lingers on the celebration after it.
+const { totalDuration: NARRATION_DURATION } = calculateStepTimings({ 0: FINISH_NARRATION }, 1);
+const CAPTURE_TAIL_SECONDS = 3;
 
 const Celebration = () => {
     const theme = useTheme();
@@ -154,6 +160,7 @@ const Celebration = () => {
             </Box>
 
             <Stack
+                data-capture-stage
                 spacing={3}
                 sx={{
                     position: 'relative',
@@ -240,7 +247,7 @@ const Celebration = () => {
                 </Typography>
 
 
-                <Stack direction="row" spacing={2} justifyContent="center" flexWrap="wrap">
+                <Stack data-capture-hide direction="row" spacing={2} justifyContent="center" flexWrap="wrap">
                     <Button variant="outlined" size="large" onClick={() => navigate('/sketches/theta')}>
                         Retake Course
                     </Button>
@@ -255,12 +262,25 @@ const Celebration = () => {
 
 export default function ThetaSketchSetOperationsFinish() {
 
-    const [displayCelebration, setDisplayCelebration] = useState(false);
+    // On the web the celebration appears when the narration ends. In a video it is shown throughout, so the
+    // narrator's "Congrats" plays over it instead of over an empty screen.
+    const [displayCelebration, setDisplayCelebration] = useState(isCaptureMode());
+
+    // There is no GSAP timeline (only CSS animations, which seek pins), so register a stand-in for its length.
+    useEffect(
+        () =>
+            registerCapture(
+                { duration: () => NARRATION_DURATION + CAPTURE_TAIL_SECONDS, pause: () => { }, time: () => { } },
+                () => { },
+                { narration: { 0: FINISH_NARRATION }, narrationStarts: { 0: 0 } },
+            ),
+        []
+    );
 
     return (
         <>
             {displayCelebration && <Celebration />}
-            <Box sx={{
+            <Box data-capture-hide sx={{
                 position: 'fixed',
                 bottom: window.innerHeight / 20,
                 left: 0,
