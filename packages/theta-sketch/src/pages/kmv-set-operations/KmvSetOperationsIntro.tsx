@@ -16,11 +16,11 @@ KMV can do all three set operations: union, intersection, and difference. The ca
 `;
 
 const NARRATION: Record<number, string> = {
-    0: "KMV can do all three set operations: union, intersection, and difference. Each one gives us an answer. But there is a catch. Sometimes we can't use that answer for another operation. Let's see when.",
+    0: "KMV can do all three set operations: union, intersection, and difference. Each one gives us an answer. But there's a catch: sometimes, we can't use that answer for another operation. Let's see when.",
     1: "Union works, and we can use the result again. The result keeps exactly K values. KMV works out theta from the biggest one, and it is the right theta.",
     2: "Intersection works too, and we get the answer. But the result has fewer than K values. KMV works out theta from them, and gets the wrong theta. So we can't use this result for another operation.",
     3: "Difference works too, and we get the answer. It has the same catch, for the same reason.",
-    4: "Next, we look at each operation, starting with union.",
+    4: "Next, let's look at each operation, starting with union.",
 };
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
