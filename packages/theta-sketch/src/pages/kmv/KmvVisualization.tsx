@@ -153,17 +153,17 @@ const animationController = new AnimationController(renderer, scene, camera);
 
 // Intro narration (explains what this page shows); it plays while the animation runs.
 // Includes the implementation rules from KmvIntroCard (but as audio only).
-const buildIntroNarration = (k: number) => `On this page, we simulate KMV on a stream.
-Each dot is an item hashed into a value between 0 and 1 and placed on the number line.
-KMV keeps only the K smallest hash values in memory, here K equals ${k}.
-Theta is the current K-th smallest value, shown by the vertical line.
+const buildIntroNarration = (k: number) => `Let's run KMV on a stream.
+Each dot is an item, hashed into a value between 0 and 1 and placed on the number line.
+KMV keeps only the K smallest hash values. Here, K is ${k}.
+Theta is the K-th smallest value, shown by the vertical line.
 
-Implementation rules: if the sketch is not full yet, add the new hash. 
-If the sketch is full, compare the new hash to theta; if it is smaller than theta, add it and remove the largest stored value; if it is larger than theta, ignore it.
+The rules are simple. If the sketch is not full, add the new value.
+If it is full, compare the new value to theta. If it is smaller, add it and remove the largest stored value. If it is larger, ignore it.
 
-As more items arrive, the estimate updates as N-hat equals K divided by theta, minus 1.
+As more items arrive, the estimate is K divided by theta, minus 1.
 
-Please enjoy watching the sketch update on the number line.
+Now, enjoy watching the sketch update on the number line.
 `;
 
 // When the intro narration starts on the timeline (seconds).
