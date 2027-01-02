@@ -19,15 +19,15 @@ import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
 import { registerCapture } from '../../utils/capture';
 
 const NARRATION: Record<number, string> = {
-    0: `On this page we compute a union, the items that appear in either stream, using two KMV sketches.`,
-    1: `This is Sketch A. It contains the K smallest hash values from stream A.`,
-    2: `This is Sketch B. It contains the K smallest hash values from stream B.`,
-    3: `This is the union sketch. It starts empty.`,
+    0: "Let's compute a union, the items that appear in either stream, using two KMV sketches.",
+    1: "Here's Sketch A. It holds the K smallest hash values from stream A.",
+    2: "Here's Sketch B. It holds the K smallest hash values from stream B.",
+    3: "Here's the union sketch. It starts empty.",
     4: "We add the values from Sketch A and Sketch B to it.",
     5: "Some items appear in both streams, so we remove the duplicates and sort the values.",
     6: "Then we keep the K smallest values. Theta is the largest of them, the K-th smallest.",
     7: "The estimate is K divided by theta, minus one.",
-    8: "Remember that KMV does not store theta; it infers it from the sketch. For a union, this works. The result has exactly K values, so its largest value is the correct theta, and we can reuse this result in the next operation.",
+    8: "Remember, KMV doesn't store theta; it works it out from the sketch. For a union, that works just fine. The result has exactly K values, so its largest value is the right theta, and we can use this result in the next operation.",
 };
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
