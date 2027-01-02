@@ -23,7 +23,7 @@ const OPENING_DESCRIPTION = `
 `;
 
 const OPENING_NARRATION_0 = `
-  On this page we estimate an intersection, the items that appear in both streams, using two KMV sketches.
+  Now let's find an intersection, the items that appear in both streams, using two KMV sketches.
 `;
 
 const OPENING_NARRATION_1 = `
@@ -34,13 +34,13 @@ const OPENING_NARRATION_1 = `
 const NARRATION: Record<number, string> = {
     0: OPENING_NARRATION_0,
     1: OPENING_NARRATION_1,
-    2: `Let's see how it works. This is Sketch A, which keeps the K smallest hash values from stream A.`,
-    3: `This is Sketch B, which keeps the K smallest hash values from stream B.`,
-    4: "This is the intersection sketch. It starts empty.",
+    2: "Let's see how it works. Here's Sketch A, which keeps the K smallest hash values from stream A.",
+    3: "Here's Sketch B, which keeps the K smallest hash values from stream B.",
+    4: "Here's the intersection sketch. It starts empty.",
     5: "We put the values from both sketches into the intersection sketch.",
     6: "Then we keep only the values that appear in both sketches. The result sketch ends up with fewer than K values.",
     7: "The estimate is m, the number of common values, divided by the shared theta.",
-    8: "There is a catch. KMV does not store theta, so it infers theta from the result sketch. The result has fewer than K values, so the inferred theta is wrong. So we can't use this result for another operation. We will fix this on the next page.",
+    8: "Here's the catch. KMV doesn't store theta, so it works theta out from the result sketch. The result has fewer than K values, so that theta is wrong. That means we can't use this result for another operation. But don't worry, we'll fix this on the next page.",
 };
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
