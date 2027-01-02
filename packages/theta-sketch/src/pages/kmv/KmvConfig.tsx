@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
     Alert,
     Box,
@@ -20,6 +20,8 @@ import * as RestartAlt from '@mui/icons-material/RestartAlt';
 
 import NarrationPlayer from '../../components/NarrationPlayer';
 import StepProgressIndicator from '@alchemist/theta-sketch/components/StepProgressIndicator';
+import { registerCapture } from '../../utils/capture';
+import { calculateStepTimings } from '../../utils/narration';
 
 const MemoryIcon = Memory.default as unknown as React.ElementType;
 const PlaylistAddIcon = PlaylistAdd.default as unknown as React.ElementType;
@@ -160,6 +162,18 @@ Please choose and configure the K and stream size, then press Start demo to watc
         return narration;
     }, []);
 
+    // Video capture (apps/video): there is no GSAP timeline (only CSS animations, which seek pins), so register a
+    // stand-in whose length is the spoken narration.
+    useEffect(
+        () =>
+            registerCapture(
+                { duration: () => calculateStepTimings({ 0: SETUP_NARRATION }, 1).totalDuration, pause: () => { }, time: () => { } },
+                () => { },
+                { narration: { 0: SETUP_NARRATION }, narrationStarts: { 0: 0 } },
+            ),
+        [SETUP_NARRATION]
+    );
+
     return (
         <>
             <StepProgressIndicator
@@ -169,6 +183,7 @@ Please choose and configure the K and stream size, then press Start demo to watc
                 }}
             />
             <Box
+                data-capture-stage
                 sx={{
                     width: '100vw',
                     height: '100vh',
@@ -349,7 +364,7 @@ Please choose and configure the K and stream size, then press Start demo to watc
                                         </Alert>
                                     )}
 
-                                    <Stack direction="row" spacing={2} justifyContent="center" sx={{ pt: 0.5 }}>
+                                    <Stack data-capture-hide direction="row" spacing={2} justifyContent="center" sx={{ pt: 0.5 }}>
                                         <Button
                                             onClick={handleReset}
                                             variant="outlined"
@@ -379,6 +394,7 @@ Please choose and configure the K and stream size, then press Start demo to watc
 
             {/* Setup narration (speaking + subtitles) */}
             <Box
+                data-capture-hide
                 sx={{
                     position: 'fixed',
                     bottom: window.innerHeight / 20,
