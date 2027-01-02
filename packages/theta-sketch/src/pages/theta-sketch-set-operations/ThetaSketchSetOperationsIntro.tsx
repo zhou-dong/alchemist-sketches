@@ -1,10 +1,12 @@
 import React from 'react';
+import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { useNavigate } from 'react-router-dom';
 import { Box, Container, Fade, Stack, Typography, alpha, useTheme } from '@mui/material';
 import { slideUp, useSpeech } from '@alchemist/shared';
 import TimelinePlayer from '@alchemist/theta-sketch/components/TimelinePlayer';
 import { calculateStepTimings } from '@alchemist/theta-sketch/utils/narration';
+import { isCaptureMode, registerCapture } from '../../utils/capture';
 import { ThetaSketchSetOperationHeader } from './ThetaSketchSetOperationsSharedComponents';
 
 const DESCRIPTION = `The natural evolution of KMV is to store theta explicitly in each sketch, which leads to Theta Sketch.`;
@@ -16,6 +18,9 @@ const NARRATION: Record<number, string> = {
     3: 'Theta Sketch equals KMV values plus stored theta.',
     4: 'Click next to see how Theta Sketch performs set operations.',
 };
+
+// Card transitions are real-time; in capture mode they must be instant so a frame never catches one mid-way.
+const cardTransition = (normal: string) => (isCaptureMode() ? 'none' : normal);
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
 
@@ -47,7 +52,23 @@ export default function ThetaSketchSetOperationsIntro() {
         });
 
         setTimeline(tl);
+
+        // Capture seeks suppress timeline callbacks, so set the visible step from the timeline time instead.
+        const unregisterCapture = registerCapture(
+            tl,
+            () => {
+                const t = tl.time();
+                const current = stepIds.filter((step) => (NARRATION_START[step] ?? 0) <= t).pop() ?? 0;
+                flushSync(() => {
+                    setUiStep(current);
+                    setCurrentNarration(NARRATION[current] ?? '');
+                });
+            },
+            { narration: NARRATION, narrationStarts: NARRATION_START },
+        );
+
         return () => {
+            unregisterCapture();
             tl.kill();
             stop();
         };
@@ -68,6 +89,7 @@ export default function ThetaSketchSetOperationsIntro() {
                 }}
             >
                 <Stack
+                    data-capture-stage
                     spacing={2.5}
                     direction="column"
                     alignItems="center"
@@ -92,7 +114,7 @@ export default function ThetaSketchSetOperationsIntro() {
                             background: "transparent",
                             opacity: uiStep >= 1 ? 1 : 0,
                             transform: uiStep >= 1 ? 'translateY(0px)' : 'translateY(10px)',
-                            transition: 'opacity 450ms ease 100ms, transform 450ms ease 100ms',
+                            transition: cardTransition('opacity 450ms ease 100ms, transform 450ms ease 100ms'),
                         }}
                     >
                         <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: 0.3 }}>
@@ -114,7 +136,7 @@ export default function ThetaSketchSetOperationsIntro() {
                             background: "transparent",
                             opacity: uiStep >= 2 ? 1 : 0,
                             transform: uiStep >= 2 ? 'translateY(0px)' : 'translateY(10px)',
-                            transition: 'opacity 450ms ease, transform 450ms ease',
+                            transition: cardTransition('opacity 450ms ease, transform 450ms ease'),
                         }}
                     >
                         <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: 0.3 }}>
@@ -136,7 +158,7 @@ export default function ThetaSketchSetOperationsIntro() {
                             background: "transparent",
                             opacity: uiStep >= 3 ? 1 : 0,
                             transform: uiStep >= 3 ? 'translateY(0px)' : 'translateY(10px)',
-                            transition: 'opacity 450ms ease, transform 450ms ease',
+                            transition: cardTransition('opacity 450ms ease, transform 450ms ease'),
                         }}
                     >
                         <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: 0.3 }}>
@@ -151,6 +173,7 @@ export default function ThetaSketchSetOperationsIntro() {
 
             <Fade in={!!currentNarration}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 130,
@@ -169,6 +192,7 @@ export default function ThetaSketchSetOperationsIntro() {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="sm"
                 sx={{
                     position: 'fixed',

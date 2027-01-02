@@ -73,9 +73,10 @@ npm run combine -w @alchemist/video
 This writes `out/full.mp4`. The order is the order of the entries in [scenes.json](scenes.json), so
 reorder that file to reorder the video. An optional argument sets the output name
 (`-- my-cut` writes `out/my-cut.mp4`). The command stops and lists any scene that has not been
-rendered yet. It copies the streams without re-encoding, so it is fast, but it needs every scene
-rendered with the same options (resolution, fps). If you hear a click at a join, re-encode instead of copying.
-Re-run it after re-rendering any scene.
+rendered yet. The video is copied without re-encoding, so it is fast and lossless, but it needs every scene
+rendered with the same options (resolution, fps). The audio is re-encoded so that the silence at the end
+of each scene becomes real silence; copying it instead leaves stretched audio packets at the joins, and some
+players then cut the audio out until you seek. Re-run it after re-rendering any scene.
 
 ## Output
 

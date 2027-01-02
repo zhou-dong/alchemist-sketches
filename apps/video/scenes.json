@@ -1,8 +1,18 @@
 [
   { "id": "theta-sketch-welcome", "path": "/sketches/theta", "offsetY": 135 },
+  { "id": "order-statistics", "path": "/sketches/theta/order-statistics", "offsetY": 100 },
+  { "id": "kth-smallest-estimation", "path": "/sketches/theta/kse", "offsetY": 100 },
+  { "id": "kmv-recap", "path": "/sketches/theta/kmv?stage=recap", "offsetY": 100 },
+  { "id": "kmv-config", "path": "/sketches/theta/kmv?stage=config", "offsetY": 100 },
+  { "id": "kmv-demo", "path": "/sketches/theta/kmv?stage=demo", "offsetY": 150 },
   { "id": "kmv-set-operations-intro", "path": "/sketches/theta/kmv-set-operations/intro", "offsetY": 170 },
   { "id": "kmv-union", "path": "/sketches/theta/kmv-set-operations/union", "offsetY": 170 },
   { "id": "kmv-intersection", "path": "/sketches/theta/kmv-set-operations/intersection", "offsetY": 170 },
   { "id": "kmv-difference", "path": "/sketches/theta/kmv-set-operations/difference", "offsetY": 170 },
-  { "id": "kmv-limit-and-solution", "path": "/sketches/theta/kmv-set-operations/solution", "offsetY": 170 }
+  { "id": "kmv-limit-and-solution", "path": "/sketches/theta/kmv-set-operations/solution", "offsetY": 170 },
+  { "id": "theta-set-operations-intro", "path": "/sketches/theta/set-operations/intro", "offsetY": 170 },
+  { "id": "theta-union", "path": "/sketches/theta/set-operations/union", "offsetY": 170 },
+  { "id": "theta-intersection", "path": "/sketches/theta/set-operations/intersection", "offsetY": 170 },
+  { "id": "theta-difference", "path": "/sketches/theta/set-operations/difference", "offsetY": 170 },
+  { "id": "theta-finish", "path": "/sketches/theta/set-operations/finish", "offsetY": 65 }
 ]

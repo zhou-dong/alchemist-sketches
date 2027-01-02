@@ -16,6 +16,7 @@ import { buildAxis, buildDot, buildLatex, buildThetaMarker, buildThetaSketchDesc
 import { ThetaSketchSetOperationHeader } from './ThetaSketchSetOperationsSharedComponents';
 import { useThetaSketchProgress } from '../../contexts/ThetaSketchProgressContext';
 import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
+import { registerCapture } from '../../utils/capture';
 
 const NARRATION: Record<number, string> = {
     0: `On this page, we compute difference using Theta Sketch. Each sketch stores retained values and theta explicitly.`,
@@ -192,7 +193,14 @@ const Main = ({ sketchA, sketchB, difference, k }: ThetaSketchDifferenceProps) =
 
         setTimeline(nextTimeline);
 
+        // Video capture (apps/video): expose the timeline so the scene can be rendered frame by frame.
+        const unregisterCapture = registerCapture(nextTimeline, animationController.renderAnimationOnce, {
+            narration: NARRATION,
+            narrationStarts: NARRATION_START,
+        });
+
         return () => {
+            unregisterCapture();
             nextTimeline?.kill?.();
             disposeDualSceneResources(scene);
             clearScene(scene);
@@ -205,6 +213,7 @@ const Main = ({ sketchA, sketchB, difference, k }: ThetaSketchDifferenceProps) =
 
             <Fade in={!!currentNarration}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 120,
@@ -231,6 +240,7 @@ const Main = ({ sketchA, sketchB, difference, k }: ThetaSketchDifferenceProps) =
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="sm"
                 sx={{
                     position: 'fixed',
@@ -274,7 +284,7 @@ const Main = ({ sketchA, sketchB, difference, k }: ThetaSketchDifferenceProps) =
                 )}
             </Container>
 
-            <div ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
+            <div data-capture-stage ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
         </>
     );
 };

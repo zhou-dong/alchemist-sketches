@@ -95,7 +95,9 @@ async function main() {
             p.on('pageerror', (e) => console.error('[page error]', e.message));
             // Real narration lengths (seconds per step), read by the page before its timeline is built.
             if (stepSlots) await p.addInitScript((slots) => { (window as unknown as { __narrationDurations: unknown }).__narrationDurations = slots; }, stepSlots);
-            await p.goto(`${BASE_URL}${scene.path}?capture=1`);
+            const url = new URL(scene.path, BASE_URL);
+            url.searchParams.set('capture', '1');
+            await p.goto(url.toString());
             await p.waitForFunction(() => Boolean((window as unknown as { __capture?: CaptureApi }).__capture), undefined, {
                 timeout: 30000,
             });
@@ -156,7 +158,12 @@ async function main() {
         });
 
         for (let i = 0; i < frames; i++) {
-            await page.evaluate((t) => (window as unknown as { __capture: CaptureApi }).__capture.seek(t), opts.startSeconds + i / opts.fps);
+            // After seeking, let the page settle for a frame: React and MUI transitions (even with a 0 timeout)
+            // finish on a timer, so a screenshot taken right away can still show the previous state.
+            await page.evaluate(async (t) => {
+                (window as unknown as { __capture: CaptureApi }).__capture.seek(t);
+                await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+            }, opts.startSeconds + i / opts.fps);
             const png = await page.screenshot({ type: 'png' });
             if (!ffmpeg.stdin!.write(png)) await new Promise((r) => ffmpeg!.stdin!.once('drain', r));
             if (i % opts.fps === 0) process.stdout.write(`\r  frame ${i}/${frames}`);

@@ -19,6 +19,7 @@ import { slideUp } from '@alchemist/shared';
 import { useOrthographicImmediateResize } from '@alchemist/theta-sketch/hooks/useOrthographicResize';
 import * as THREE from 'three';
 import { useNavigate } from 'react-router-dom';
+import { registerCapture } from '../../utils/capture';
 
 // Narration for each timeline step
 const STEP_NARRATIONS: Record<number, string> = {
@@ -232,6 +233,16 @@ function KmvPageContent() {
         };
     }, [cleanupPlayback]);
 
+    // Video capture (apps/video): expose the timeline so the scene can be rendered frame by frame.
+    React.useEffect(
+        () =>
+            registerCapture(timeline, animationController.renderAnimationOnce, {
+                narration: STEP_NARRATIONS,
+                narrationStarts: STEP_START_TIMES,
+            }),
+        []
+    );
+
     // Re-render the scene when mode changes to apply new colors
     React.useEffect(() => {
         animationController.renderAnimationOnce();
@@ -254,6 +265,7 @@ function KmvPageContent() {
             {/* Subtitle Display */}
             <Fade in={!!currentNarration}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 120,
@@ -278,6 +290,7 @@ function KmvPageContent() {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="md"
                 sx={{
                     position: 'fixed',
@@ -326,7 +339,7 @@ function KmvPageContent() {
                 />
             </Container>
 
-            <div ref={containerRef} style={{ width: '100vw', height: '100vh', }} />
+            <div data-capture-stage ref={containerRef} style={{ width: '100vw', height: '100vh', }} />
         </>
     );
 }

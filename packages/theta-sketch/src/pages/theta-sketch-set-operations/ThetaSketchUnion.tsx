@@ -15,6 +15,7 @@ import { useNavigate } from 'react-router-dom';
 import { buildAxis, buildDot, buildLatex, buildThetaMarker, buildThetaSketchDescriptionLatex, buildThetaSketchInfoLatex } from './ThetaSketchSetOperationsSharedThree';
 import { ThetaSketchSetOperationHeader } from './ThetaSketchSetOperationsSharedComponents';
 import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
+import { registerCapture } from '../../utils/capture';
 
 const NARRATION: Record<number, string> = {
     0: `On this page, we will compute a union using Theta Sketch. Each sketch keeps the K smallest hash values, and stores theta explicitly.`,
@@ -249,7 +250,14 @@ const Main = ({ sketchA, sketchB, union, k }: KmvUnionProps) => {
 
         setTimeline(nextTimeline);
 
+        // Video capture (apps/video): expose the timeline so the scene can be rendered frame by frame.
+        const unregisterCapture = registerCapture(nextTimeline, animationController.renderAnimationOnce, {
+            narration: NARRATION,
+            narrationStarts: NARRATION_START,
+        });
+
         return () => {
+            unregisterCapture();
             nextTimeline?.kill?.();
             disposeDualSceneResources(scene);
             clearScene(scene);
@@ -263,6 +271,7 @@ const Main = ({ sketchA, sketchB, union, k }: KmvUnionProps) => {
             {/* Subtitle Display */}
             <Fade in={!!currentNarration}>
                 <Box
+                    data-capture-hide
                     sx={{
                         position: 'fixed',
                         bottom: window.innerHeight / 20 + 120,
@@ -289,6 +298,7 @@ const Main = ({ sketchA, sketchB, union, k }: KmvUnionProps) => {
             </Fade>
 
             <Container
+                data-capture-hide
                 maxWidth="sm"
                 sx={{
                     position: 'fixed',
@@ -331,7 +341,7 @@ const Main = ({ sketchA, sketchB, union, k }: KmvUnionProps) => {
                     />
                 )}
             </Container>
-            <div ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
+            <div data-capture-stage ref={containerRef} style={{ width: '100vw', height: '100vh' }} />
         </>
     );
 }

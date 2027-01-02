@@ -2,8 +2,12 @@
 //
 // Usage: npm run combine -w @alchemist/video [-- <output-name>]   (default output: out/full.mp4)
 //
-// Uses ffmpeg's concat demuxer with `-c copy`: no re-encoding, so it is fast and lossless. That needs every
-// scene rendered with the same settings (resolution, fps, codecs), which `npm run capture` does by default.
+// Uses ffmpeg's concat demuxer. The video is copied (fast, lossless), which needs every scene rendered with the
+// same settings (resolution, fps, codecs), which `npm run capture` does by default.
+//
+// The audio is re-encoded, not copied. Each scene's narration ends before its last frame, and a straight copy
+// leaves those gaps as a single audio packet stretched over the whole gap, which breaks audio in some players
+// (it cuts out until you seek). `aresample=async=1` fills each gap with real silence instead.
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -39,7 +43,7 @@ function main() {
 
     const result = spawnSync(
         ffmpegPath,
-        ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', listFile, '-c', 'copy', outFile],
+        ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', listFile, '-c:v', 'copy', '-af', 'aresample=async=1:first_pts=0', '-c:a', 'aac', '-b:a', '192k', outFile],
         { stdio: 'inherit' },
     );
     if (result.status !== 0) throw new Error(`ffmpeg exited with code ${result.status}`);

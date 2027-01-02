@@ -33,6 +33,11 @@ export function isCaptureMode(): boolean {
     return new URLSearchParams(window.location.search).has('capture');
 }
 
+/** A query parameter, but only in capture mode (so it never changes how the normal web page behaves). */
+export function captureParam(name: string): string | null {
+    return isCaptureMode() ? new URLSearchParams(window.location.search).get(name) : null;
+}
+
 /** Exposes `window.__capture` in capture mode. Returns a cleanup function for useEffect. */
 export function registerCapture(
     timeline: CaptureTimeline,
