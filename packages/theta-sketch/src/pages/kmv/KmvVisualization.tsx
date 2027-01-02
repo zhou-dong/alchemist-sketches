@@ -19,13 +19,21 @@ import { useNavigate } from 'react-router-dom';
 import { registerCapture } from '../../utils/capture';
 import StepProgressIndicator from '@alchemist/theta-sketch/components/StepProgressIndicator';
 
-// Scene dimensions
-const axisWidth = window.innerWidth / 2;
-const xAlign = -axisWidth / 2;
-const axisY = window.innerHeight / 10 - window.innerHeight;
+// Scene dimensions, measured from the current window each time the scene is built (not once at import,
+// so a window resized after the page module loaded does not leave the scene misplaced).
+const measureLayout = () => {
+    const axisWidth = window.innerWidth / 2;
+    return {
+        height: window.innerHeight,
+        axisWidth,
+        xAlign: -axisWidth / 2,
+        axisY: window.innerHeight / 10 - window.innerHeight,
+    };
+};
+type Layout = ReturnType<typeof measureLayout>;
 
 // Build axis elements
-const buildAxis = () => {
+const buildAxis = ({ axisWidth, axisY }: Layout) => {
     const start = { x: -axisWidth / 2, y: axisY };
     const end = { x: axisWidth / 2, y: axisY };
     return [
@@ -42,21 +50,21 @@ const buildAxis = () => {
 //     0.5
 //   N = 100
 // Estimated = (K / θ) - 1
-const buildDashboard = (k: number) => {
+const buildDashboard = (k: number, { height, axisWidth, xAlign, axisY }: Layout) => {
     return [
-        text("k_value", `K = ${k}`, { y: window.innerHeight / 10 * 2 - window.innerHeight, x: 0 }, textStyle),
+        text("k_value", `K = ${k}`, { y: height / 10 * 2 - height, x: 0 }, textStyle),
         latex("theta_latex", "\\theta", { x: axisWidth + xAlign, y: axisY + 30 }, textStyle),
         line("theta_line", { x: axisWidth + xAlign, y: axisY + 15 }, { x: axisWidth + xAlign, y: axisY }, 2, lineStyle),
         text("theta_value", "1", { x: axisWidth + xAlign, y: axisY - 15 }, textStyle),
-        text("n_value", `N(Expected) = 0`, { y: -window.innerHeight }, textStyle),
-        text("estimated", "Estimated = (K / θ) - 1", { y: -window.innerHeight - 30 }, textStyle),
+        text("n_value", `N(Expected) = 0`, { y: -height }, textStyle),
+        text("estimated", "Estimated = (K / θ) - 1", { y: -height - 30 }, textStyle),
     ]
 };
 
 // Animation to display axis and dashboard
-const displayAxisAndDashboard = (startTime: number = 0) => {
+const displayAxisAndDashboard = ({ height }: Layout, startTime: number = 0) => {
     const steps = ["axis", "axis_start", "axis_end", "theta_line", "theta_latex", "theta_value", "estimated", "k_value", "n_value"];
-    return steps.map((id) => at(startTime).animate(id, { position: { y: `+=${window.innerHeight}` } }, { duration: 1 }));
+    return steps.map((id) => at(startTime).animate(id, { position: { y: `+=${height}` } }, { duration: 1 }));
 }
 
 interface TimelineEntry {
@@ -67,10 +75,16 @@ interface TimelineEntry {
     estimated: number;
     circle: any;
     updatedThetaX: number;
+    hash: number;
+    // Step at which this dot stops counting (ignored on arrival, or pushed out when theta drops below it); null if it never does.
+    invalidAt: number | null;
 }
 
+// A dot that no longer counts fades to this opacity.
+const INVALID_OPACITY = 0.2;
+
 // Build timeline entries from hash values
-const buildTimelineEntries = (size: number, k: number): TimelineEntry[] => {
+const buildTimelineEntries = (size: number, k: number, { axisWidth, xAlign, axisY }: Layout): TimelineEntry[] => {
     const radius = 3;
 
     // Build hash values and shuffle them randomly
@@ -87,10 +101,13 @@ const buildTimelineEntries = (size: number, k: number): TimelineEntry[] => {
     const hashValues = buildHashValues(size);
 
     let previousThetaX = axisWidth + xAlign;
-    return hashValues.map((hash, index) => {
+    const entries: TimelineEntry[] = hashValues.map((hash, index) => {
         const x = hash * axisWidth + xAlign;
         const id = "circle_" + index;
-        const newCircle = circle(id, radius, { x, y: axisY }, circleStyle);
+        // Each dot gets its own material so it can fade on its own.
+        const dotMaterial = circleStyle.clone();
+        dotMaterial.transparent = true;
+        const newCircle = circle(id, radius, { x, y: axisY }, dotMaterial);
         const sortedHashes = hashValues.slice(0, index + 1).sort((a, b) => a - b);
         const n: number = index + 1;
         const theta: number = k > n ? 1 : sortedHashes[k - 1];
@@ -100,19 +117,29 @@ const buildTimelineEntries = (size: number, k: number): TimelineEntry[] => {
         const updatedThetaX = thetaX - previousThetaX;
         previousThetaX = thetaX;
 
-        return { id, k, theta, n, estimated, updatedThetaX, circle: newCircle };
+        return { id, k, theta, n, estimated, updatedThetaX, circle: newCircle, hash, invalidAt: null as number | null };
     });
+
+    // A dot counts while its hash is at most the current theta; once theta drops below it, it no longer counts.
+    entries.forEach((step, j) => {
+        for (let i = 0; i <= j; i++) {
+            if (entries[i].invalidAt === null && entries[i].hash > step.theta) {
+                entries[i].invalidAt = j;
+            }
+        }
+    });
+    return entries;
 }
 
 // Build GSAP timeline from entries
-const buildTimeline = (entries: TimelineEntry[], startOffset: number = 0) => {
+const buildTimeline = (entries: TimelineEntry[], { height }: Layout, startOffset: number = 0) => {
     const timeline: any[] = [];
 
     entries.forEach((entry, index) => {
-        const { id, k, theta, n, estimated, updatedThetaX } = entry;
+        const { id, k, theta, n, estimated, updatedThetaX, invalidAt } = entry;
         const t = startOffset + index + 2; // Timeline position with offset
         timeline.push(
-            at(t).animate(id, { position: { y: `+=${window.innerHeight}` } }, { duration: 1 })
+            at(t).animate(id, { position: { y: `+=${height}` } }, { duration: 1 })
         );
         timeline.push(
             at(t).animate("n_value", { element: { textContent: `N(Expected) = ${n}` } }, { duration: 0 })
@@ -132,6 +159,13 @@ const buildTimeline = (entries: TimelineEntry[], startOffset: number = 0) => {
         timeline.push(
             at(t).animate("theta_value", { position: { x: `+=${updatedThetaX}` } }, { duration: 1 })
         );
+        if (invalidAt !== null) {
+            // Ignored dots fade once they have landed; pushed-out dots fade as theta moves past them.
+            const fadeTime = startOffset + invalidAt + 2 + (invalidAt === index ? 1 : 0);
+            timeline.push(
+                at(fadeTime).animate(id, { material: { opacity: INVALID_OPACITY } }, { duration: 0.5 })
+            );
+        }
     });
 
     return timeline;
@@ -145,17 +179,18 @@ const animationController = new AnimationController(renderer, scene, camera);
 
 // Intro narration (explains what this page shows); it plays while the animation runs.
 // Includes the implementation rules from KmvIntroCard (but as audio only).
-const buildIntroNarration = (k: number) => `On this page, we simulate KMV on a stream.
-Each dot is an item hashed into a value between 0 and 1 and placed on the number line.
-KMV keeps only the K smallest hash values in memory, here K equals ${k}.
-Theta is the current K-th smallest value, shown by the vertical line.
+const buildIntroNarration = (k: number) => `Let's run KMV on a stream.
+Each dot is an item, hashed into a value between 0 and 1 and placed on the number line.
+KMV keeps only the K smallest hash values. Here, K is ${k}.
+Theta is the K-th smallest value, shown by the vertical line.
 
-Implementation rules: if the sketch is not full yet, add the new hash. 
-If the sketch is full, compare the new hash to theta; if it is smaller than theta, add it and remove the largest stored value; if it is larger than theta, ignore it.
+The rules are simple. If the sketch is not full, add the new value.
+If it is full, compare the new value to theta. If it is smaller, add it and remove the largest stored value. If it is larger, ignore it.
+Values that are ignored or removed fade out.
 
-As more items arrive, the estimate updates as N-hat equals K divided by theta, minus 1.
+As more items arrive, the estimate is K divided by theta, minus 1.
 
-Please enjoy watching the sketch update on the number line.
+Now, enjoy watching the sketch update on the number line.
 `;
 
 // When the intro narration starts on the timeline (seconds).
@@ -391,17 +426,18 @@ export default function KmvVisualization({
         const introNarration = buildIntroNarration(k);
         const animationStartTime = 0;
 
-        const entries = buildTimelineEntries(streamSize, k);
+        const layout = measureLayout();
+        const entries = buildTimelineEntries(streamSize, k, layout);
 
         const stepScene: TimelineSceneThree = {
             objects: [
-                ...buildDashboard(k),
-                ...buildAxis(),
+                ...buildDashboard(k, layout),
+                ...buildAxis(layout),
                 ...entries.map(entry => entry.circle),
             ],
             timeline: [
-                ...displayAxisAndDashboard(animationStartTime),
-                ...buildTimeline(entries, animationStartTime),
+                ...displayAxisAndDashboard(layout, animationStartTime),
+                ...buildTimeline(entries, layout, animationStartTime),
             ],
         }
 

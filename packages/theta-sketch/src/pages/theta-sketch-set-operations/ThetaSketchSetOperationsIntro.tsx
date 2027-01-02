@@ -12,11 +12,10 @@ import { ThetaSketchSetOperationHeader } from './ThetaSketchSetOperationsSharedC
 const DESCRIPTION = `The natural evolution of KMV is to store theta explicitly in each sketch, which leads to Theta Sketch.`;
 
 const NARRATION: Record<number, string> = {
-    0: 'This page introduces the natural evolution of KMV.',
-    1: 'The KMV does not store theta explicitly, so the result cannot be used in further set operations.',
-    2: 'The natural evolution is to store theta explicitly in each sketch, which leads to Theta Sketch.',
-    3: 'Theta Sketch equals KMV values plus stored theta.',
-    4: 'Click next to see how Theta Sketch performs set operations.',
+    0: "This page shows how KMV evolves into Theta Sketch.",
+    1: "Remember the catch: KMV doesn't store theta. So after an intersection or difference, we can't use the result for another operation.",
+    2: "The fix is to store theta in each sketch. That gives us Theta Sketch.",
+    3: "Theta Sketch equals KMV values plus stored theta. Next, we see how Theta Sketch does set operations.",
 };
 
 // Card transitions are real-time; in capture mode they must be instant so a frame never catches one mid-way.
@@ -121,7 +120,7 @@ export default function ThetaSketchSetOperationsIntro() {
                             KMV limitation
                         </Typography>
                         <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                            KMV does not store θ explicitly, so the result may not be safely reused for further set operations.
+                            KMV does not store θ. After an intersection or difference, we can't use the result for another operation.
                         </Typography>
                     </Box>
 
@@ -143,7 +142,7 @@ export default function ThetaSketchSetOperationsIntro() {
                             Natural evolution
                         </Typography>
                         <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                            The natural evolution is to store θ explicitly in each sketch, which leads to Theta Sketch.
+                            The fix is to store θ in each sketch, which leads to Theta Sketch.
                         </Typography>
                     </Box>
 

@@ -1,10 +1,8 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
-import { Box, Typography, alpha, useTheme, Grid, Container, IconButton, Slider, Stack, Tooltip, Paper, Fade } from '@mui/material';
+import { Box, Typography, alpha, useTheme, Container, IconButton, Slider, Stack, Tooltip, Paper, Fade } from '@mui/material';
 import { useSpeech } from '@alchemist/shared';
 import { slideUp } from '@alchemist/shared';
-import * as Tag from '@mui/icons-material/Tag';
-import * as ScatterPlot from '@mui/icons-material/ScatterPlot';
 import * as SkipNext from '@mui/icons-material/SkipNext';
 import * as Replay from '@mui/icons-material/Replay';
 import * as PlayArrow from '@mui/icons-material/PlayArrow';
@@ -15,8 +13,6 @@ import { calculateStepTimings } from '../../utils/narration';
 
 const SkipNextIcon = SkipNext.default as unknown as React.ElementType;
 const ReplayIcon = Replay.default as unknown as React.ElementType;
-const TagIcon = Tag.default as unknown as React.ElementType;
-const ScatterPlotIcon = ScatterPlot.default as unknown as React.ElementType;
 const PlayIcon = PlayArrow.default as unknown as React.ElementType;
 const PauseIcon = Pause.default as unknown as React.ElementType;
 
@@ -29,19 +25,19 @@ interface NarrationSection {
 const NARRATION_SECTIONS: NarrationSection[] = [
     {
         id: 'insight',
-        text: "Quick recap. Order statistics tells us among N uniformly distributed values between 0 and 1, the K-th smallest item has an expected value of θ = K divided by N plus 1. K-th smallest estimation flips that relationship: observe theta, the K-th smallest value, and estimate the total count N approximately equals K divided by theta, minus 1.",
+        text: "Quick recap. Take N values spread evenly between 0 and 1. Order statistics says the K-th smallest value, which we call theta, is about K divided by N plus 1. We can flip this around. If we know theta and K, we can estimate N as K divided by theta, minus 1.",
     },
     {
         id: 'core-insight',
-        text: "Core insight. To use this in a data stream, we only need to maintain the K smallest hashes.",
+        text: "The key idea: in a data stream, we only need to keep the K smallest hash values.",
     },
     {
         id: 'requirements',
-        text: 'Requirements for Practice. To apply this in big data scenarios, we need two conditions. First, a Uniform Hash Function: hash values must be uniformly distributed between 0 and 1, ensuring equal probability for any value. Second, Sufficient Sample Size: N must be large enough for hash values to be evenly distributed across the interval.',
+        text: "To use this on real data, we need two things. First, a uniform hash function, so hash values are spread evenly between 0 and 1. Second, enough items, so the values really do spread out across the interval.",
     },
     {
         id: 'demo',
-        text: 'Next, we will build a KMV sketch and demonstrate how it works.',
+        text: "Next, let's build a KMV sketch and see how it works.",
     }
 ];
 
@@ -51,78 +47,6 @@ const { startTimes: SECTION_STARTS, totalDuration: SECTION_TOTAL_DURATION } = ca
 
 // Card fades are real-time transitions; in capture mode they must be instant so a frame never catches one mid-way.
 const FADE_MS = isCaptureMode() ? 0 : 600;
-
-interface InfoCardProps {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-    isActive?: boolean;
-    accent?: 'primary' | 'secondary' | 'info';
-}
-
-function InfoCard({ icon, title, description, isActive = false, accent = 'primary' }: InfoCardProps) {
-    const theme = useTheme();
-    const accentColor = theme.palette[accent].main;
-
-    return (
-        <Box
-            sx={{
-                display: 'flex',
-                gap: 1.5,
-                p: 2,
-                borderRadius: 2,
-                border: `1px solid ${alpha(accentColor, isActive ? 0.5 : 0.15)}`,
-                background: 'transparent',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                height: '100%',
-                boxShadow: isActive ? `0 4px 20px ${alpha(accentColor, 0.15)}` : 'none',
-                '&:hover': {
-                    background: alpha(accentColor, 0.08),
-                    borderColor: alpha(accentColor, 0.3),
-                    transform: 'translateY(-2px)',
-                    boxShadow: `0 6px 20px ${alpha(accentColor, 0.1)}`,
-                },
-            }}
-        >
-            <Box
-                sx={{
-                    width: 36,
-                    height: 36,
-                    borderRadius: 1.5,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    background: alpha(accentColor, isActive ? 0.2 : 0.1),
-                    color: accentColor,
-                    flexShrink: 0,
-                }}
-            >
-                {icon}
-            </Box>
-            <Box sx={{ minWidth: 0, flex: 1 }}>
-                <Typography
-                    variant="subtitle1"
-                    sx={{
-                        fontWeight: 600,
-                        mb: 0.25,
-                        color: 'text.primary',
-                    }}
-                >
-                    {title}
-                </Typography>
-                <Typography
-                    variant="body1"
-                    sx={{
-                        lineHeight: 1.5,
-                        color: 'text.secondary',
-                    }}
-                >
-                    {description}
-                </Typography>
-            </Box>
-        </Box>
-    );
-}
 
 interface StepSectionProps {
     title: string;
@@ -140,7 +64,6 @@ function StepSection({ title, children, isLast = false, isActive = false }: Step
                 display: 'flex',
                 gap: 2.5,
                 transition: 'all 0.3s ease',
-                opacity: isActive ? 1 : 0.6,
                 transform: isActive ? 'scale(1)' : 'scale(0.98)',
             }}
         >
@@ -160,9 +83,7 @@ function StepSection({ title, children, isLast = false, isActive = false }: Step
                         height: '100%',
                         minHeight: 60,
                         borderRadius: 1.5,
-                        background: isActive
-                            ? `linear-gradient(to bottom, ${theme.palette.primary.main} 0%, ${alpha(theme.palette.primary.main, 0.3)} 100%)`
-                            : alpha(theme.palette.primary.main, 0.15),
+                        background: `linear-gradient(to bottom, ${theme.palette.primary.main} 0%, ${alpha(theme.palette.primary.main, 0.3)} 100%)`,
                         boxShadow: isActive ? `0 0 8px ${alpha(theme.palette.primary.main, 0.4)}` : 'none',
                         transition: 'all 0.3s ease',
                     }}
@@ -175,8 +96,9 @@ function StepSection({ title, children, isLast = false, isActive = false }: Step
                     variant="h6"
                     sx={{
                         fontWeight: 600,
+                        fontSize: '1.1rem',
                         mb: 1.5,
-                        color: isActive ? 'text.primary' : 'text.secondary',
+                        color: isActive ? 'primary.main' : 'text.primary',
                         letterSpacing: '0.01em',
                         transition: 'all 0.3s ease',
                     }}
@@ -412,7 +334,7 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
                     stop();
                 }}
             />
-            {/* Section 1: The Core Insight */}
+            {/* Section 1: Quick Recap */}
             <Fade in={isSectionVisible(0)} timeout={FADE_MS}>
                 <Box>
                     <StepSection
@@ -462,33 +384,18 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
                         isActive={isSectionActive('requirements')}
                     >
                         <Typography
-                            variant="subtitle1"
+                            variant="body1"
                             sx={{
+                                lineHeight: 1.8,
                                 color: 'text.secondary',
-                                mb: 2,
                             }}
                         >
-                            To apply this in big data scenarios, we need these conditions:
+                            To apply this in big data scenarios, we need two things:
+                            <br />
+                            <Box component="span" sx={{ color: 'text.primary' }}>1. A uniform hash function.</Box> Hash values are spread evenly between 0 and 1.
+                            <br />
+                            <Box component="span" sx={{ color: 'text.primary' }}>2. Enough items.</Box> N is large enough for the values to spread out across the interval.
                         </Typography>
-
-                        <Grid container spacing={2}>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <InfoCard
-                                    icon={<TagIcon sx={{ fontSize: 22 }} />}
-                                    title="Uniform Hash Function"
-                                    description="Hash values uniformly distributed in (0,1), ensuring equal probability for any value."
-                                    isActive={isSectionActive('requirements')}
-                                />
-                            </Grid>
-                            <Grid size={{ xs: 12, md: 6 }}>
-                                <InfoCard
-                                    icon={<ScatterPlotIcon sx={{ fontSize: 22 }} />}
-                                    title="Sufficient Sample Size"
-                                    description="N large enough for hash values to be evenly distributed across the interval."
-                                    isActive={isSectionActive('requirements')}
-                                />
-                            </Grid>
-                        </Grid>
                     </StepSection>
                 </Box>
             </Fade>

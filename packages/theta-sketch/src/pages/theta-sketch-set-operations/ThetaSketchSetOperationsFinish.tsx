@@ -75,10 +75,11 @@ const CONFETTI = [
 ];
 
 const FINISH_NARRATION = `
-Congrats, you completed the Theta Sketch course.
-The journey took you from Order Statistics, K-th Smallest Estimation, KMV, and Theta Sketch.
-You now understand how Theta Sketch works.
-Free feel to retake the course or explore the other sketches.
+Congratulations, you did it! You've completed the Theta Sketch course.
+You started with order statistics, then learned k-th smallest estimation, KMV, and finally Theta Sketch.
+Now you really understand how Theta Sketch works.
+Feel free to retake the course, or explore the other sketches.
+Thanks for learning with us!
 `;
 
 // Video capture (apps/video): the whole page is one narration step; the video lingers on the celebration after it.

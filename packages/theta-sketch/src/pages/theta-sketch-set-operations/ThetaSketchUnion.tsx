@@ -18,15 +18,15 @@ import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
 import { registerCapture } from '../../utils/capture';
 
 const NARRATION: Record<number, string> = {
-    0: `On this page, we will compute a union using Theta Sketch. Each sketch keeps the K smallest hash values, and stores theta explicitly.`,
+    0: "Let's compute a union using Theta Sketch. Each sketch keeps the K smallest hash values, and stores theta explicitly.",
     1: `For the estimation, we use the formula: estimated equals S divided by theta, where S is the number of retained hashes, and theta is stored explicitly in the sketch.`,
-    2: `This is Sketch A with its retained values and stored theta. `,
-    3: `This is Sketch B with its retained values and stored theta.`,
-    4: `This is the union result sketch, which starts empty.`,
+    2: "Here's Sketch A, with its retained values and stored theta.",
+    3: "Here's Sketch B, with its retained values and stored theta.",
+    4: "Here's the union result sketch, which starts empty.",
     5: "We add the values from Sketch A and Sketch B to the union sketch.",
     6: "We then remove duplicates, sort them, and keep the K smallest values.",
     7: "Finally, we store theta as the maximum of those values, and estimate the union size.",
-    8: "As you can see, the union operation between KMV and Theta Sketch is quite similar. The main difference is that Theta Sketch stores theta explicitly.",
+    8: "Union works almost the same way as in KMV. The only difference is that Theta Sketch remembers theta in the result.",
 };
 
 const unionFormula = (k: number, theta: number, s: number, estimated: number) => {

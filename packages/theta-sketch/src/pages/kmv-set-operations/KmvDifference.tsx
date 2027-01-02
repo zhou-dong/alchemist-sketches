@@ -20,30 +20,28 @@ import { useStepNarrationPlayback } from '../../hooks/useStepNarrationPlayback';
 import { registerCapture } from '../../utils/capture';
 
 const OPENING_DESCRIPTION = `
-  Difference estimation works, but composition breaks: the operation uses shared θ = min(θ_A, θ_B), while the result may have fewer than K values, so inferred θ from the new sketch may not equal the operation θ.
-  The fix is to store θ explicitly in the result.
+  The difference A ∖ B is the set of items in stream A but not in stream B, which KMV can compute with one shared θ = min(θ_A, θ_B). But KMV does not store θ, so the result sketch must infer it from its own values. With fewer than K items, that θ is wrong, so we can't use the result for another operation.
 `;
 
 const OPENING_NARRATION_0 = `
-  Difference estimation works, but composition breaks.
-  In difference, theta is not inferred from result values; it is the shared threshold min(theta A, theta B).
+  Now let's find a difference, the items that are in stream A but not in stream B, using two KMV sketches.
 `;
 
 const OPENING_NARRATION_1 = `
-  Because the difference result may have fewer than K values, so inferred theta from the new sketch may not match the operation theta.
-  To support further set operations, we must store theta explicitly in the result.
+  Each sketch normally infers theta from its own K-th smallest value.
+  For a difference we use one shared theta, the smaller of the two, because below that value both sketches know every hash, so the comparison is fair.
 `;
 
 const NARRATION: Record<number, string> = {
     0: OPENING_NARRATION_0,
     1: OPENING_NARRATION_1,
-    2: `Let's see how it works. This is Sketch A, which keeps the K smallest hash values from stream A.`,
-    3: `This is Sketch B, which keeps the K smallest hash values from stream B.`,
-    4: `This is the difference sketch. It starts empty.`,
-    5: `We add values from Sketch A and Sketch B.`,
-    6: `Then we keep only values that are in Sketch A but not in Sketch B.`,
-    7: `Finally we will calculate the theta and the estimated number of distinct values in the difference sketch.`,
-    8: `For difference, theta is not inferred from result values; it is min(theta A, theta B). So we should store theta explicitly to make the result composable for further set operations.`,
+    2: "Let's see how it works. Here's Sketch A, which keeps the K smallest hash values from stream A.",
+    3: "Here's Sketch B, which keeps the K smallest hash values from stream B.",
+    4: "Here's the difference sketch. It starts empty.",
+    5: `We put the values from both sketches into the difference sketch.`,
+    6: `Then we keep only the values that are in Sketch A but not in Sketch B. The result sketch ends up with fewer than K values.`,
+    7: `The estimate is m, the number of values kept, divided by the shared theta.`,
+    8: "Here's the catch. KMV doesn't store theta, so it works theta out from the result sketch. The result has fewer than K values, so that theta is wrong. That means we can't use this result for another operation. But don't worry, we'll fix this on the next page.",
 };
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);

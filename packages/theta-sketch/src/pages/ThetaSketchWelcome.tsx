@@ -11,15 +11,15 @@ import { calculateStepTimings } from '../utils/narration';
 
 // Narration content
 const NARRATION_CONTENT = `
-Welcome to the math behind Theta Sketch. We'll build up from the statistical idea all the way to a sketch that supports set operations cleanly.
+Welcome to the math behind Theta Sketch. We'll start with a simple statistical idea, and build up to a sketch that can do set operations.
 
-We'll build up step by step: Order statistics, k-th smallest estimation, the KMV algorithm, set operations (with KMV limit). 
+We'll go step by step: order statistics, k-th smallest estimation, the KMV algorithm, and KMV set operations, where we'll see its limit.
 
-Then we'll build Theta sketch with explicit theta that solves set operations.
+Then we'll fix that limit with Theta Sketch, which stores theta explicitly.
 
-Don't be intimidated by the math, the ideas are surprisingly straightforward, requiring only elementary math knowledge. 
+Don't be intimidated by the math, the ideas are surprisingly straightforward, requiring only elementary math knowledge.
 
-When you're ready, click begin to start the journey.
+When you're ready, click Begin to start the journey.
 `.trim();
 
 // Video capture (apps/video): the whole page is one narration step, so the video is as long as the speech.

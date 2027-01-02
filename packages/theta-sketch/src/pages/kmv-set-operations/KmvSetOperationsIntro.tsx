@@ -2,31 +2,26 @@ import React from 'react';
 import { flushSync } from 'react-dom';
 import gsap from 'gsap';
 import { useNavigate } from 'react-router-dom';
-import { Box, Container, Fade, Paper, Stack, Typography } from '@mui/material';
+import { Box, Container, Fade, Stack, Typography } from '@mui/material';
 import { slideUp, useSpeech } from '@alchemist/shared';
 import TimelinePlayer from '@alchemist/theta-sketch/components/TimelinePlayer';
 import { calculateStepTimings } from '@alchemist/theta-sketch/utils/narration';
-import { isCaptureMode, registerCapture } from '../../utils/capture';
+import { registerCapture } from '../../utils/capture';
 
 import StepProgressIndicator from '../../components/StepProgressIndicator';
-import { KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
+import { KmvInfoCard, KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
 
 const DESCRIPTION = `
-KMV supports union, intersection, and difference estimation. But it does not store θ in its result, so the result might not be used in further set operations.
+KMV can do all three set operations: union, intersection, and difference. The catch is that after an intersection or a difference, we can't use the result for another operation.
 `;
 
 const NARRATION: Record<number, string> = {
-    0: 'This page introduces KMV set operations.' + DESCRIPTION,
-    1: 'Union is composable in KMV because the result still keeps K values, so theta can be recovered from the maximum stored value.',
-    2: 'Intersection estimation works, but it uses shared theta equal to min of theta A and theta B. The result may have fewer than K values, so inferred theta from the result may not match the operation theta.',
-    3: 'Difference has the same issue as intersection: estimation works, but the result is not safely composable for further set operations.',
-    4: `Click next to see how KMV handles each set operation.`,
+    0: "KMV can do all three set operations: union, intersection, and difference. Each one gives us an answer. But there's a catch: sometimes, we can't use that answer for another operation. Let's see when.",
+    1: "Union works, and we can use the result again. The result keeps exactly K values. KMV works out theta from the biggest one, and it is the right theta.",
+    2: "Intersection works too, and we get the answer. But the result has fewer than K values. KMV works out theta from them, and gets the wrong theta. So we can't use this result for another operation.",
+    3: "Difference works too, and we get the answer. It has the same catch, for the same reason.",
+    4: "Next, let's look at each operation, starting with union.",
 };
-
-// Card transitions are real-time; in capture mode they must be instant so a frame never catches one mid-way.
-const CARD_TRANSITION = isCaptureMode()
-    ? 'none'
-    : 'opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1), filter 520ms ease';
 
 const { startTimes: NARRATION_START, durations: NARRATION_DUR } = calculateStepTimings(NARRATION, 1.0);
 
@@ -103,7 +98,7 @@ export default function KmvSetOperationsIntroPage() {
                     data-capture-stage
                     spacing={2.5}
                     direction="column"
-                    alignItems="center"
+                    alignItems="stretch"
                     justifyContent="center"
                     sx={{
                         width: '100%',
@@ -113,89 +108,15 @@ export default function KmvSetOperationsIntroPage() {
                         transform: { xs: 'translateY(-4vh)', md: 'translateY(-6vh)' },
                     }}
                 >
-                    <Box
-                        sx={{
-                            opacity: uiStep >= 1 ? 1 : 0,
-                            visibility: uiStep >= 1 ? 'visible' : 'hidden',
-                            transform: uiStep >= 1 ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.985)',
-                            filter: uiStep >= 1 ? 'blur(0px)' : 'blur(3px)',
-                            transition: CARD_TRANSITION,
-                            willChange: 'opacity, transform, filter',
-                            pointerEvents: uiStep >= 1 ? 'auto' : 'none',
-                        }}
-                    >
-                        <Paper
-                            variant="outlined"
-                            sx={{
-                                p: 2.5,
-                                background: "transparent",
-                            }}
-                        >
-                            <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1 }}>
-                                Union (A ∪ B): composable in KMV
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                                After merge + dedupe + keep K smallest values, the union result is still a valid KMV sketch. The threshold can be inferred from
-                                the new sketch as max(values), so further set operations remain safe.
-                            </Typography>
-                        </Paper>
-                    </Box>
-
-                    <Box
-                        sx={{
-                            opacity: uiStep >= 2 ? 1 : 0,
-                            visibility: uiStep >= 2 ? 'visible' : 'hidden',
-                            transform: uiStep >= 2 ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.985)',
-                            filter: uiStep >= 2 ? 'blur(0px)' : 'blur(3px)',
-                            transition: CARD_TRANSITION,
-                            willChange: 'opacity, transform, filter',
-                            pointerEvents: uiStep >= 2 ? 'auto' : 'none',
-                        }}
-                    >
-                        <Paper
-                            variant="outlined"
-                            sx={{
-                                p: 2.5,
-                                background: "transparent",
-                            }}
-                        >
-                            <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1 }}>
-                                Intersection (A ∩ B): estimation works, but the result might not be composable for further set operations
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                                Intersection uses a shared threshold θ = min(θ_A, θ_B). The resulting sketch might contain fewer than K values, so inferring θ from
-                                that new sketch might not recover the θ used by the operation, so the result is not composable.
-                            </Typography>
-                        </Paper>
-                    </Box>
-
-                    <Box
-                        sx={{
-                            opacity: uiStep >= 3 ? 1 : 0,
-                            visibility: uiStep >= 3 ? 'visible' : 'hidden',
-                            transform: uiStep >= 3 ? 'translateY(0px) scale(1)' : 'translateY(16px) scale(0.985)',
-                            filter: uiStep >= 3 ? 'blur(0px)' : 'blur(3px)',
-                            transition: CARD_TRANSITION,
-                            willChange: 'opacity, transform, filter',
-                            pointerEvents: uiStep >= 3 ? 'auto' : 'none',
-                        }}
-                    >
-                        <Paper
-                            variant="outlined"
-                            sx={{
-                                p: 2.5,
-                                background: "transparent",
-                            }}
-                        >
-                            <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1 }}>
-                                Difference (A ∖ B): estimation works, but the same limitation as intersection
-                            </Typography>
-                            <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.8 }}>
-                                Same as intersection, difference uses shared θ = min(θ_A, θ_B). The new sketch might have fewer than K values, so inferred θ from the result is
-                                not guaranteed to be the original operation θ. That breaks safe chaining for further set operations.
-                            </Typography>
-                        </Paper>
-                    </Box>
+                    <KmvInfoCard visible={uiStep >= 1} title="Union (A ∪ B): works, and the result can be used again">
+                        The result has exactly K values, so θ can be inferred as max(values).
+                    </KmvInfoCard>
+                    <KmvInfoCard visible={uiStep >= 2} title="Intersection (A ∩ B): works, but the result can't be used again">
+                        It uses a shared θ = min(θ_A, θ_B), but the result has fewer than K values, so the θ inferred from it is wrong.
+                    </KmvInfoCard>
+                    <KmvInfoCard visible={uiStep >= 3} title="Difference (A ∖ B): works, but the result can't be used again">
+                        It also uses the shared θ, and the result also has fewer than K values.
+                    </KmvInfoCard>
                 </Stack>
             </Container>
 

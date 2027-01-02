@@ -23,25 +23,25 @@ import { registerCapture } from '../../utils/capture';
 
 // Narration for each timeline step
 const STEP_NARRATIONS: Record<number, string> = {
-    0: "Now let's see how to use order statistics to estimate the total number of nodes, which is called the k-th smallest estimation.",
+    0: "Now let's see how order statistics helps us estimate the total number of nodes. This is called k-th smallest estimation.",
     1: "Starting with the order statistics formula: the expected value of the k-th smallest node equals k over n plus 1.",
-    2: "Let's use theta to represent the expected value of the k-th smallest node.",
+    2: "Let's call that expected value theta.",
     3: "So the formula becomes: theta equals k over n plus 1.",
-    4: "We can rearrange the equation to solve for n. Let's start by multiplying both sides by n plus 1.",
-    5: "This gives us: theta times n plus 1 equals k.",
-    6: "Next, we can divide both sides by theta to isolate n.",
+    4: "Now let's solve for n. First, multiply both sides by n plus 1.",
+    5: "This gives us: theta times, n plus 1, equals k.",
+    6: "Next, divide both sides by theta.",
     7: "This gives us: n plus 1 equals k over theta.",
-    8: "Finally, we can subtract 1 from both sides to solve for n.",
+    8: "Finally, subtract 1 from both sides.",
     9: "This gives us the formula: n equals k over theta, minus 1.",
-    10: "And yes this is the formula we've been looking for!",
-    11: "Let's see this in action with an axis from 0 to 1, with two nodes to split into three equal parts.",
+    10: "That's the formula we've been looking for!",
+    11: "Let's try it out. Here's an axis from 0 to 1, with two nodes splitting it into three equal parts.",
     12: "For the first node, k equals 1.",
-    13: "And theta of first node equals one-third.",
-    14: "Plugging into our formula: n equals 1 divided by one-third, minus 1, which equals 2.",
+    13: "And the theta of the first node is one third.",
+    14: "Plugging in: n equals 1 divided by one third, minus 1. That's 2.",
     15: "For the second node, k equals 2.",
-    16: "And theta of second node equals two-thirds.",
-    17: "Using our formula: n equals 2 divided by two-thirds, minus 1, which also equals 2.",
-    18: "As above, both estimates tell us there are 2 nodes, so we can use this formula to estimate the total number of nodes in a set.",
+    16: "And the theta of the second node is two thirds.",
+    17: "Plugging in: n equals 2 divided by two thirds, minus 1. That's also 2.",
+    18: "Both estimates say there are 2 nodes. So this formula really can estimate how many items are in a set.",
 };
 
 // Calculate step durations and cumulative start times

@@ -1,10 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-    Alert,
     Box,
     Button,
     Container,
-    Paper,
     Stack,
     TextField,
     Typography,
@@ -13,9 +11,6 @@ import {
 } from '@mui/material';
 import { slideUp } from '@alchemist/shared';
 
-import * as Memory from '@mui/icons-material/Memory';
-import * as PlaylistAdd from '@mui/icons-material/PlaylistAdd';
-import * as Functions from '@mui/icons-material/Functions';
 import * as RestartAlt from '@mui/icons-material/RestartAlt';
 
 import NarrationPlayer from '../../components/NarrationPlayer';
@@ -23,63 +18,7 @@ import StepProgressIndicator from '@alchemist/theta-sketch/components/StepProgre
 import { registerCapture } from '../../utils/capture';
 import { calculateStepTimings } from '../../utils/narration';
 
-const MemoryIcon = Memory.default as unknown as React.ElementType;
-const PlaylistAddIcon = PlaylistAdd.default as unknown as React.ElementType;
-const FunctionsIcon = Functions.default as unknown as React.ElementType;
 const RestartAltIcon = RestartAlt.default as unknown as React.ElementType;
-
-function ImplementationCard({
-    icon,
-    title,
-    description,
-}: {
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-}) {
-    const theme = useTheme();
-    const bg = 'transparent';
-
-    return (
-        <Paper
-            variant="outlined"
-            sx={{
-                p: 2,
-                borderRadius: 3,
-                background: bg,
-                flex: 1,
-                minWidth: { xs: '100%', md: 220 },
-            }}
-        >
-            <Stack direction="row" spacing={1.5} alignItems="flex-start">
-                <Box
-                    sx={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 1.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        background: alpha(theme.palette.primary.main, 0.12),
-                        color: theme.palette.primary.main,
-                        flexShrink: 0,
-                    }}
-                >
-                    {icon}
-                </Box>
-                <Box sx={{ minWidth: 0 }}>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 0.25 }}>
-                        {title}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
-                        {description}
-                    </Typography>
-                </Box>
-            </Stack>
-        </Paper>
-    );
-}
-
 
 export default function Config({
     k,
@@ -149,15 +88,11 @@ export default function Config({
 
     const SETUP_NARRATION = useMemo(() => {
         const narration = `
-Let's build a KMV sketch and demonstrate how it works.
+Now let's try it. Pick K, the number of smallest hash values to keep, and the stream size, the number of items to process.
 
-First, the kmv implementation consists of three steps: initialize, process, and estimate.
+The expected accuracy below shows roughly how accurate the estimate will be. A bigger K gives a better estimate, but keeps more values in memory.
 
-Initialize: we initialize an empty container to store the K smallest hash values.
-Process: we hash an item into a value between 0 and 1, and place it on the number line. If the new value is smaller than theta, we add it to the sketch and remove the largest stored value. If the new value is larger than theta, we ignore it.
-Estimate: we estimate N as K divided by theta, minus 1.
-
-Please choose and configure the K and stream size, then press Start demo to watch the sketch update.
+When you're ready, press Start demo.
 `;
         return narration;
     }, []);
@@ -196,14 +131,14 @@ Please choose and configure the K and stream size, then press Start demo to watc
                 }}
             >
                 <Container
-                    maxWidth="lg"
+                    maxWidth="sm"
                     sx={{
                         animation: `${slideUp} 0.8s ease-out 0.1s both`,
                         mt: { xs: '-4vh', md: '-7vh' },
                     }}
                 >
                     {/* Page header */}
-                    <Box sx={{ textAlign: 'center', mb: 2.5 }}>
+                    <Box sx={{ textAlign: 'center', mb: 4, maxWidth: 400, mx: 'auto' }}>
                         <Typography
                             variant="h4"
                             sx={{
@@ -213,182 +148,84 @@ Please choose and configure the K and stream size, then press Start demo to watc
                                 fontSize: { xs: '1.1rem', sm: '1.2rem' },
                             }}
                         >
-                            Review the core steps, then configure parameters to run the demo.
+                            Choose K and the stream size.
                         </Typography>
                     </Box>
 
-                    <Box
-                        sx={{
-                            display: { xs: 'flex', md: 'grid' },
-                            flexDirection: 'column',
-                            gridTemplateColumns: { md: '1fr 1fr' },
-                            gap: 2.5,
-                            alignItems: 'stretch',
-                        }}
-                    >
-                        {/* Implementation */}
-                        <Paper
-                            elevation={0}
-                            variant="outlined"
-                            sx={{
-                                position: 'relative',
-                                p: { xs: 3, sm: 4 },
-                                borderRadius: 3,
-                                background: 'transparent',
-                                backdropFilter: 'blur(1px)',
-                                border: `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.15 : 0.1)}`,
-                                boxShadow:
-                                    theme.palette.mode === 'dark'
-                                        ? `0 0 60px ${alpha(theme.palette.primary.main, 0.06)}`
-                                        : `0 16px 50px ${alpha(theme.palette.common.black, 0.06)}`,
-                                overflow: 'hidden',
-                                height: '100%',
-                            }}
-                        >
-                            <Stack spacing={2.5}>
-                                <Typography
-                                    variant="overline"
-                                    sx={{
-                                        color: 'text.secondary',
-                                        letterSpacing: 1,
-                                        display: 'block',
-                                        fontWeight: 400,
-                                    }}
-                                >
-                                    KMV steps
-                                </Typography>
+                    {/* Config */}
+                    <Stack spacing={2.5} sx={{ maxWidth: 400, mx: 'auto' }}>
+                        <Stack spacing={3} alignItems="center">
+                            <TextField
+                                type="number"
+                                label="K"
+                                value={k}
+                                onChange={(e) => setK(parseInt(e.target.value) || 0)}
+                                error={!!errors.k}
+                                helperText={errors.k || 'Number of smallest hash values to keep'}
+                                size="small"
+                                sx={{
+                                    width: '100%',
+                                    '& .MuiOutlinedInput-root': { borderRadius: 1.5 },
+                                    '& .MuiInputLabel-root': { fontSize: '1.15rem' },
+                                    '& .MuiFormHelperText-root': { fontSize: '0.85rem' },
+                                }}
+                            />
 
-                                <Stack direction="column" spacing={2}>
-                                    <ImplementationCard
-                                        icon={<MemoryIcon sx={{ fontSize: 22 }} />}
-                                        title="Initialize"
-                                        description="Maintain a container holding the K smallest hash values (initially empty)."
-                                    />
-                                    <ImplementationCard
-                                        icon={<PlaylistAddIcon sx={{ fontSize: 22 }} />}
-                                        title="Process"
-                                        description="Hash each item to (0, 1). If it is smaller than the current K-th smallest, insert it and evict the largest."
-                                    />
-                                    <ImplementationCard
-                                        icon={<FunctionsIcon sx={{ fontSize: 22 }} />}
-                                        title="Estimate"
-                                        description="Let θ be the K-th smallest hash. Estimate N ≈ (K / θ) − 1."
-                                    />
-                                </Stack>
-                            </Stack>
-                        </Paper>
+                            <TextField
+                                type="number"
+                                label="Stream size"
+                                value={streamSize}
+                                onChange={(e) => setStreamSize(parseInt(e.target.value) || 0)}
+                                error={!!errors.streamSize}
+                                helperText={errors.streamSize || 'Number of elements to process'}
+                                size="small"
+                                sx={{
+                                    width: '100%',
+                                    '& .MuiOutlinedInput-root': { borderRadius: 1.5 },
+                                    '& .MuiInputLabel-root': { fontSize: '1.15rem' },
+                                    '& .MuiFormHelperText-root': { fontSize: '0.85rem' },
+                                }}
+                            />
 
-                        {/* Config */}
-                        <Paper
-                            elevation={0}
-                            variant="outlined"
-                            sx={{
-                                position: 'relative',
-                                p: { xs: 3, sm: 4 },
-                                borderRadius: 3,
-                                background: 'transparent',
-                                backdropFilter: 'blur(1px)',
-                                border: `1px solid ${alpha(theme.palette.primary.main, theme.palette.mode === 'dark' ? 0.15 : 0.1)}`,
-                                boxShadow:
-                                    theme.palette.mode === 'dark'
-                                        ? `0 0 60px ${alpha(theme.palette.primary.main, 0.06)}`
-                                        : `0 16px 50px ${alpha(theme.palette.common.black, 0.06)}`,
-                                overflow: 'hidden',
-                                height: '100%',
-                            }}
-                        >
-                            <Stack spacing={2.5}>
-                                <Typography
-                                    variant="overline"
-                                    sx={{
-                                        color: 'text.secondary',
-                                        letterSpacing: 1,
-                                        display: 'block',
-                                        fontWeight: 400,
-                                    }}
-                                >
-                                    Configure demo
-                                </Typography>
-
-                                <Stack spacing={2.5}>
-                                    <TextField
-                                        fullWidth
-                                        type="number"
-                                        value={k}
-                                        onChange={(e) => setK(parseInt(e.target.value) || 0)}
-                                        error={!!errors.k}
-                                        helperText={errors.k || 'K: number of smallest hash values to keep'}
-                                        size="small"
-                                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5 } }}
-                                    />
-
-                                    <TextField
-                                        fullWidth
-                                        type="number"
-                                        value={streamSize}
-                                        onChange={(e) => setStreamSize(parseInt(e.target.value) || 0)}
-                                        error={!!errors.streamSize}
-                                        helperText={errors.streamSize || 'Stream size: number of elements to process'}
-                                        size="small"
-                                        sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5 } }}
-                                    />
-
-                                    <Box
-                                        sx={{
-                                            p: 2,
-                                            borderRadius: 2,
-                                            border: `1px solid ${alpha(theme.palette.divider, 0.6)}`,
-                                            background: 'transparent',
-                                        }}
-                                    >
-                                        <Stack direction="row" spacing={2} alignItems="baseline">
-                                            <Typography sx={{ fontSize: '1.2rem', fontWeight: 800, lineHeight: 1 }}>
-                                                {accuracyPct === null ? '—' : `~${accuracyPct}%`}
-                                            </Typography>
-                                            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
-                                                accuracy
-                                            </Typography>
-                                        </Stack>
-                                        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-                                            {accuracyPct === null
-                                                ? 'Choose valid values (K < stream size) to see an estimate.'
-                                                : streamSize > k * 100
-                                                    ? `Converges to ~${Math.round((1 - 1 / Math.sqrt(k)) * 100)}% when N >> K`
-                                                    : 'Accuracy improves as K increases relative to N'}
-                                        </Typography>
+                            <Box sx={{ textAlign: 'center' }}>
+                                <Typography variant="body2" color="text.secondary">
+                                    Expected accuracy:{' '}
+                                    <Box component="span" sx={{ color: 'primary.main', fontWeight: 600 }}>
+                                        {accuracyPct === null ? '—' : `~${accuracyPct}%`}
                                     </Box>
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem', opacity: 0.8 }}>
+                                    {accuracyPct === null
+                                        ? 'Choose valid values (K < stream size) to see an estimate.'
+                                        : streamSize > k * 100
+                                            ? `Converges to ~${Math.round((1 - 1 / Math.sqrt(k)) * 100)}% when N >> K`
+                                            : 'Accuracy improves as K increases relative to N'}
+                                </Typography>
+                            </Box>
 
-                                    {Object.keys(errors).length > 0 && (
-                                        <Alert severity="error" sx={{ borderRadius: 2 }}>
-                                            Please fix the configuration errors above before starting.
-                                        </Alert>
-                                    )}
-
-                                    <Stack data-capture-hide direction="row" spacing={2} justifyContent="center" sx={{ pt: 0.5 }}>
-                                        <Button
-                                            onClick={handleReset}
-                                            variant="outlined"
-                                            startIcon={<RestartAltIcon />}
-                                            sx={{
-                                                textTransform: 'none',
-                                                color: 'text.secondary',
-                                                '&:hover': { backgroundColor: alpha(theme.palette.divider, 0.1) },
-                                            }}
-                                        >
-                                            Reset
-                                        </Button>
-                                        <Button
-                                            onClick={startDemo}
-                                            variant="contained"
-                                            disabled={!isConfigValidLive}
-                                        >
-                                            Start demo
-                                        </Button>
-                                    </Stack>
-                                </Stack>
+                            <Stack data-capture-hide direction="row" spacing={2} justifyContent="center" sx={{ pt: 0.5 }}>
+                                <Button
+                                    onClick={handleReset}
+                                    variant="outlined"
+                                    startIcon={<RestartAltIcon />}
+                                    sx={{
+                                        textTransform: 'none',
+                                        color: 'text.secondary',
+                                        '&:hover': { backgroundColor: alpha(theme.palette.divider, 0.1) },
+                                    }}
+                                >
+                                    Reset
+                                </Button>
+                                <Button
+                                    onClick={startDemo}
+                                    variant="contained"
+                                    disabled={!isConfigValidLive}
+                                >
+                                    Start demo
+                                </Button>
                             </Stack>
-                        </Paper>
-                    </Box>
+                        </Stack>
+                    </Stack>
                 </Container>
             </Box>
 
