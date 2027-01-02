@@ -12,13 +12,13 @@ import StepProgressIndicator from '../../components/StepProgressIndicator';
 import { KmvSetOperationHeader } from './KmvSetOperationsSharedComponents';
 
 const DESCRIPTION = `
-The limit of KMV intersection and difference operations is that the result cannot be used in further set operations because θ is not stored. Saving θ in the result fixes that and what we get is Theta Sketch.
+KMV can do all three set operations, but after an intersection or difference we can't use the result for another operation. The fix is to store θ together with the values. That is a Theta Sketch.
 `;
 
 const NARRATION: Record<number, string> = {
-    0: 'This page summarizes the KMV limitation and the Theta Sketch solution.',
-    1: 'For intersection and difference, KMV uses a shared theta, min of theta A and theta B. KMV does not store theta; it only infers theta from the stored values, and the result may have fewer than K values.',
-    2: 'So theta inferred from the result may not match the operation theta, and composition breaks. The fix is to store theta explicitly with the retained values. KMV does not do this, but Theta Sketch does.',
+    0: "Let's recap the catch, and see how to fix it.",
+    1: "After an intersection or difference, the result has fewer than K values. KMV does not store theta; it works theta out from the values. So it gets the wrong theta, and we can't use the result for another operation.",
+    2: "The fix is simple: store theta together with the values. Then the next operation can read the right theta instead of guessing it. A sketch that stores theta is called a Theta Sketch.",
 };
 
 // Fades are real-time transitions; in capture mode they must be instant so a frame never catches one mid-way.
@@ -94,7 +94,7 @@ export default function KmvLimitAndSolution() {
                     data-capture-stage
                     spacing={5}
                     direction="column"
-                    alignItems="center"
+                    alignItems="stretch"
                     justifyContent="center"
                     sx={{
                         width: '100%',
@@ -113,13 +113,12 @@ export default function KmvLimitAndSolution() {
                             }}
                         >
                             <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1.25 }}>
-                                KMV limitation for intersection and difference
+                                The catch in KMV
                             </Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.85 }}>
-                                KMV stores only values, not θ. For intersection and difference, the operation uses a shared threshold
-                                <strong> θ = min(θ_A, θ_B)</strong>. However, the resulting sketch may have fewer than K values, so θ inferred from the
-                                result may not equal the operation θ. Because that θ is missing, the new sketch is not safely composable for further
-                                set operations.
+                                KMV does not store θ; it works it out from the stored values. An intersection or difference uses the shared
+                                <strong> θ = min(θ_A, θ_B)</strong>, but its result has fewer than K values, so the θ worked out from it is wrong.
+                                We can't use the result for another operation.
                             </Typography>
                         </Paper>
                     </Fade>
@@ -133,11 +132,10 @@ export default function KmvLimitAndSolution() {
                             }}
                         >
                             <Typography variant="subtitle1" sx={{ fontWeight: 900, mb: 1.25 }}>
-                                Solution: store θ explicitly (Theta Sketch)
+                                The fix: store θ (Theta Sketch)
                             </Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.85 }}>
-                                To make intersection and difference composable, we store θ with the retained values in the result.
-                                This preserves the correct operation threshold for chaining, and that is exactly a <strong>Theta Sketch</strong>.
+                                We store θ together with the values in the result. The next operation reads the right θ instead of guessing it.
                             </Typography>
                             <Typography variant="body2" color="text.secondary" sx={{ mt: 1.25 }}>
                                 <strong>Theta Sketch = KMV values + stored θ</strong>
