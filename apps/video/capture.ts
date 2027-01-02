@@ -158,7 +158,12 @@ async function main() {
         });
 
         for (let i = 0; i < frames; i++) {
-            await page.evaluate((t) => (window as unknown as { __capture: CaptureApi }).__capture.seek(t), opts.startSeconds + i / opts.fps);
+            // After seeking, let the page settle for a frame: React and MUI transitions (even with a 0 timeout)
+            // finish on a timer, so a screenshot taken right away can still show the previous state.
+            await page.evaluate(async (t) => {
+                (window as unknown as { __capture: CaptureApi }).__capture.seek(t);
+                await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+            }, opts.startSeconds + i / opts.fps);
             const png = await page.screenshot({ type: 'png' });
             if (!ffmpeg.stdin!.write(png)) await new Promise((r) => ffmpeg!.stdin!.once('drain', r));
             if (i % opts.fps === 0) process.stdout.write(`\r  frame ${i}/${frames}`);

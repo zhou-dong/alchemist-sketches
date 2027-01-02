@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { Box, Typography, alpha, useTheme, Grid, Container, IconButton, Slider, Stack, Tooltip, Paper, Fade } from '@mui/material';
 import { useSpeech } from '@alchemist/shared';
 import { slideUp } from '@alchemist/shared';
@@ -9,6 +10,8 @@ import * as Replay from '@mui/icons-material/Replay';
 import * as PlayArrow from '@mui/icons-material/PlayArrow';
 import * as Pause from '@mui/icons-material/Pause';
 import StepProgressIndicator from '@alchemist/theta-sketch/components/StepProgressIndicator';
+import { isCaptureMode, registerCapture } from '../../utils/capture';
+import { calculateStepTimings } from '../../utils/narration';
 
 const SkipNextIcon = SkipNext.default as unknown as React.ElementType;
 const ReplayIcon = Replay.default as unknown as React.ElementType;
@@ -41,6 +44,13 @@ const NARRATION_SECTIONS: NarrationSection[] = [
         text: 'Next, we will build a KMV sketch and demonstrate how it works.',
     }
 ];
+
+// Video capture (apps/video): each section is one narration step, so the video is as long as the speech.
+const SECTION_NARRATION = Object.fromEntries(NARRATION_SECTIONS.map((section, index) => [index, section.text]));
+const { startTimes: SECTION_STARTS, totalDuration: SECTION_TOTAL_DURATION } = calculateStepTimings(SECTION_NARRATION, 1.0);
+
+// Card fades are real-time transitions; in capture mode they must be instant so a frame never catches one mid-way.
+const FADE_MS = isCaptureMode() ? 0 : 600;
 
 interface InfoCardProps {
     icon: React.ReactNode;
@@ -353,14 +363,33 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
         }, 50);
     };
 
+    // Video capture: there is no Play click, so the section is derived from the seek time instead of the speech.
+    const [captureSectionIndex, setCaptureSectionIndex] = useState(-1);
+    useEffect(() => {
+        let seekTime = 0;
+        return registerCapture(
+            // Stand-in for a timeline: this page only needs its length and the time it is seeked to.
+            { duration: () => SECTION_TOTAL_DURATION, pause: () => { }, time: (t) => { seekTime = t; } },
+            () => {
+                // Start times only increase, so the number of sections started, minus one, is the last started index.
+                const index = NARRATION_SECTIONS.filter((_, i) => (SECTION_STARTS[i] ?? 0) <= seekTime).length - 1;
+                flushSync(() => setCaptureSectionIndex(index));
+            },
+            { narration: SECTION_NARRATION, narrationStarts: SECTION_STARTS },
+        );
+    }, []);
+    const shownSectionIndex = isCaptureMode() ? captureSectionIndex : revealedSectionIndex;
+    const activeSectionId = isCaptureMode() ? NARRATION_SECTIONS[captureSectionIndex]?.id : currentSectionId;
+
     // Helper to check if a section should be visible
-    const isSectionVisible = (sectionIndex: number) => sectionIndex <= revealedSectionIndex;
+    const isSectionVisible = (sectionIndex: number) => sectionIndex <= shownSectionIndex;
 
     // Helper to check if a section is the current active one
-    const isSectionActive = (sectionId: string) => currentSectionId === sectionId;
+    const isSectionActive = (sectionId: string) => activeSectionId === sectionId;
 
     return (
         <Container
+            data-capture-stage
             maxWidth="lg"
             sx={{
                 position: "absolute",
@@ -384,7 +413,7 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
                 }}
             />
             {/* Section 1: The Core Insight */}
-            <Fade in={isSectionVisible(0)} timeout={600}>
+            <Fade in={isSectionVisible(0)} timeout={FADE_MS}>
                 <Box>
                     <StepSection
                         title="Quick Recap"
@@ -406,7 +435,7 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
             </Fade>
 
             {/* Section 2: Core Insight */}
-            <Fade in={isSectionVisible(1)} timeout={600}>
+            <Fade in={isSectionVisible(1)} timeout={FADE_MS}>
                 <Box>
                     <StepSection
                         title="Core Insight"
@@ -426,7 +455,7 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
             </Fade>
 
             {/* Section 2: Requirements */}
-            <Fade in={isSectionVisible(2)} timeout={600}>
+            <Fade in={isSectionVisible(2)} timeout={FADE_MS}>
                 <Box>
                     <StepSection
                         title="Requirements for Practice"
@@ -466,6 +495,7 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
 
             {/* Narration Player */}
             <Box
+                data-capture-hide
                 sx={{
                     position: 'fixed',
                     bottom: window.innerHeight / 20,
