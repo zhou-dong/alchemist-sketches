@@ -19,13 +19,21 @@ import { useNavigate } from 'react-router-dom';
 import { registerCapture } from '../../utils/capture';
 import StepProgressIndicator from '@alchemist/theta-sketch/components/StepProgressIndicator';
 
-// Scene dimensions
-const axisWidth = window.innerWidth / 2;
-const xAlign = -axisWidth / 2;
-const axisY = window.innerHeight / 10 - window.innerHeight;
+// Scene dimensions, measured from the current window each time the scene is built (not once at import,
+// so a window resized after the page module loaded does not leave the scene misplaced).
+const measureLayout = () => {
+    const axisWidth = window.innerWidth / 2;
+    return {
+        height: window.innerHeight,
+        axisWidth,
+        xAlign: -axisWidth / 2,
+        axisY: window.innerHeight / 10 - window.innerHeight,
+    };
+};
+type Layout = ReturnType<typeof measureLayout>;
 
 // Build axis elements
-const buildAxis = () => {
+const buildAxis = ({ axisWidth, axisY }: Layout) => {
     const start = { x: -axisWidth / 2, y: axisY };
     const end = { x: axisWidth / 2, y: axisY };
     return [
@@ -42,21 +50,21 @@ const buildAxis = () => {
 //     0.5
 //   N = 100
 // Estimated = (K / θ) - 1
-const buildDashboard = (k: number) => {
+const buildDashboard = (k: number, { height, axisWidth, xAlign, axisY }: Layout) => {
     return [
-        text("k_value", `K = ${k}`, { y: window.innerHeight / 10 * 2 - window.innerHeight, x: 0 }, textStyle),
+        text("k_value", `K = ${k}`, { y: height / 10 * 2 - height, x: 0 }, textStyle),
         latex("theta_latex", "\\theta", { x: axisWidth + xAlign, y: axisY + 30 }, textStyle),
         line("theta_line", { x: axisWidth + xAlign, y: axisY + 15 }, { x: axisWidth + xAlign, y: axisY }, 2, lineStyle),
         text("theta_value", "1", { x: axisWidth + xAlign, y: axisY - 15 }, textStyle),
-        text("n_value", `N(Expected) = 0`, { y: -window.innerHeight }, textStyle),
-        text("estimated", "Estimated = (K / θ) - 1", { y: -window.innerHeight - 30 }, textStyle),
+        text("n_value", `N(Expected) = 0`, { y: -height }, textStyle),
+        text("estimated", "Estimated = (K / θ) - 1", { y: -height - 30 }, textStyle),
     ]
 };
 
 // Animation to display axis and dashboard
-const displayAxisAndDashboard = (startTime: number = 0) => {
+const displayAxisAndDashboard = ({ height }: Layout, startTime: number = 0) => {
     const steps = ["axis", "axis_start", "axis_end", "theta_line", "theta_latex", "theta_value", "estimated", "k_value", "n_value"];
-    return steps.map((id) => at(startTime).animate(id, { position: { y: `+=${window.innerHeight}` } }, { duration: 1 }));
+    return steps.map((id) => at(startTime).animate(id, { position: { y: `+=${height}` } }, { duration: 1 }));
 }
 
 interface TimelineEntry {
@@ -70,7 +78,7 @@ interface TimelineEntry {
 }
 
 // Build timeline entries from hash values
-const buildTimelineEntries = (size: number, k: number): TimelineEntry[] => {
+const buildTimelineEntries = (size: number, k: number, { axisWidth, xAlign, axisY }: Layout): TimelineEntry[] => {
     const radius = 3;
 
     // Build hash values and shuffle them randomly
@@ -105,14 +113,14 @@ const buildTimelineEntries = (size: number, k: number): TimelineEntry[] => {
 }
 
 // Build GSAP timeline from entries
-const buildTimeline = (entries: TimelineEntry[], startOffset: number = 0) => {
+const buildTimeline = (entries: TimelineEntry[], { height }: Layout, startOffset: number = 0) => {
     const timeline: any[] = [];
 
     entries.forEach((entry, index) => {
         const { id, k, theta, n, estimated, updatedThetaX } = entry;
         const t = startOffset + index + 2; // Timeline position with offset
         timeline.push(
-            at(t).animate(id, { position: { y: `+=${window.innerHeight}` } }, { duration: 1 })
+            at(t).animate(id, { position: { y: `+=${height}` } }, { duration: 1 })
         );
         timeline.push(
             at(t).animate("n_value", { element: { textContent: `N(Expected) = ${n}` } }, { duration: 0 })
@@ -391,17 +399,18 @@ export default function KmvVisualization({
         const introNarration = buildIntroNarration(k);
         const animationStartTime = 0;
 
-        const entries = buildTimelineEntries(streamSize, k);
+        const layout = measureLayout();
+        const entries = buildTimelineEntries(streamSize, k, layout);
 
         const stepScene: TimelineSceneThree = {
             objects: [
-                ...buildDashboard(k),
-                ...buildAxis(),
+                ...buildDashboard(k, layout),
+                ...buildAxis(layout),
                 ...entries.map(entry => entry.circle),
             ],
             timeline: [
-                ...displayAxisAndDashboard(animationStartTime),
-                ...buildTimeline(entries, animationStartTime),
+                ...displayAxisAndDashboard(layout, animationStartTime),
+                ...buildTimeline(entries, layout, animationStartTime),
             ],
         }
 
