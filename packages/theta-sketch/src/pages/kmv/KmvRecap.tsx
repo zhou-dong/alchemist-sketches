@@ -96,6 +96,7 @@ function StepSection({ title, children, isLast = false, isActive = false }: Step
                     variant="h6"
                     sx={{
                         fontWeight: 600,
+                        fontSize: '1.1rem',
                         mb: 1.5,
                         color: isActive ? 'primary.main' : 'text.primary',
                         letterSpacing: '0.01em',
@@ -333,7 +334,7 @@ export default function KseToKmv({ onClose }: { onClose: () => void }) {
                     stop();
                 }}
             />
-            {/* Section 1: The Core Insight */}
+            {/* Section 1: Quick Recap */}
             <Fade in={isSectionVisible(0)} timeout={FADE_MS}>
                 <Box>
                     <StepSection
