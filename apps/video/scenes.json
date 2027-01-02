@@ -11,5 +11,6 @@
   { "id": "kmv-difference", "path": "/sketches/theta/kmv-set-operations/difference", "offsetY": 170 },
   { "id": "kmv-limit-and-solution", "path": "/sketches/theta/kmv-set-operations/solution", "offsetY": 170 },
   { "id": "theta-set-operations-intro", "path": "/sketches/theta/set-operations/intro", "offsetY": 170 },
-  { "id": "theta-union", "path": "/sketches/theta/set-operations/union", "offsetY": 170 }
+  { "id": "theta-union", "path": "/sketches/theta/set-operations/union", "offsetY": 170 },
+  { "id": "theta-intersection", "path": "/sketches/theta/set-operations/intersection", "offsetY": 170 }
 ]
